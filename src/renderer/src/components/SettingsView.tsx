@@ -3401,8 +3401,7 @@ function SettingsView(): JSX.Element {
                 <br />
                 <b>Live2D 运行时</b>
                 <br />
-                Cubism Core 位于 <code>runtime/core/</code>，若模型加载失败请确认该目录存在
-                <code> live2dcubismcore.min.js</code> 与 <code>live2d.min.js</code>。
+                两代引擎已随应用提供，可直接在「模型」中导入文件夹、ZIP 或模型定义文件。引擎来源与许可可在该页查看。
                 <br />
                 面捕模型位于 <code>runtime/mediapipe/face_landmarker.task</code>。
               </div>

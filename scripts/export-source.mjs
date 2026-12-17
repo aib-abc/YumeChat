@@ -25,7 +25,7 @@ const lessonContents = [
   '拖一拖_数形结合与滑块实验.html'
 ]
 const approved = new Set([
-  'docs/community.jpg',
+  'docs/community.jpg', 'runtime/purism/LICENSE', 'runtime/purism/purismcore.js',
   'build/yume.png', 'build/icon.png', 'build/icon.ico',
   ...[16, 24, 32, 64, 256].map(size => 'runtime/icons/app-' + size + '.png'),
   'runtime/scenes/sunshower-harbor.html', 'runtime/scenes/slope-letter.html',
@@ -89,7 +89,7 @@ function modules(dir, extension) {
   }
 }
 for (const dir of ['main', 'main/ipc', 'main/dsh', 'preload', 'shared', 'renderer/src',
-  'renderer/src/lib', 'renderer/src/live2d', 'renderer/src/store', 'renderer/src/components',
+  'renderer/src/lib', 'renderer/src/live2d', 'renderer/src/live2d/legacy', 'renderer/src/store', 'renderer/src/components',
   'renderer/src/styles']) {
   modules('src/' + dir, /\.(ts|tsx|css|scss)$/)
 }

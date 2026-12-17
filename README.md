@@ -1,22 +1,22 @@
 # YumeChat
 
-**aib-abc 制作的 Windows 桌面工作台**　·　[下载 Windows x64 免安装版](https://github.com/aib-abc/YumeChat/releases/download/v2.0.0/YumeChat-2.0.0-x64.zip)　·　[版本与校验文件](https://github.com/aib-abc/YumeChat/releases/tag/v2.0.0)　·　[DeepSeek Harness 插件](https://github.com/aib-abc/YumeChat-Harness)
+**aib-abc 制作的 Windows 桌面工作台**　·　[下载 Windows x64 免安装版](https://github.com/aib-abc/YumeChat/releases/download/v2.0.1/YumeChat-2.0.1-x64.zip)　·　[版本与校验文件](https://github.com/aib-abc/YumeChat/releases/tag/v2.0.1)　·　[DeepSeek Harness 插件](https://github.com/aib-abc/YumeChat-Harness)
 
 从一段对话开始，写成逐镜脚本，或走进一条可以自由漫游的街道。切换到课堂，还能看讲解、拖动参数、做题。对话、分镜、教学、角色、模型、Agent、HTML 与设置都在同一个窗口里。
 
 ![温室植物园主题与 Hiyori 舞台](docs/screenshots/chat-greenhouse.png)
 
-> 公开版本包含 11、ATRI 和 Hiyori 三个模型、七份课程资源与三维场景。**不附带专有 Cubism Core 或任何人的 API Key。** 截图来自使用示例对话和本机 Core 的隔离测试。文本聊天、课堂资料、分镜排版和漫步均不依赖 Core。
+> **2.0.1 完整解压就能显示角色。** 11、ATRI、Hiyori 和两代兼容引擎都在压缩包里。离线即可切换模型、播放动作和导入新模型，无需下载 SDK、登录或填写 API Key。另含七份课程资源和三维场景。
 
 ## 第一次使用
 
 1. 下载上方的 Windows x64 ZIP，校验后解压到有写入权限的新目录，保留 `resources` 等文件。启动 `YumeChat.exe`。本版本未做 Windows 代码签名。
-2. 无需联网即可在「分镜」打开示例，在「教学」选择课程，或在「HTML」漫游。首次进入对话时可在「模型」检查 Live2D 运行库。
+2. 无需联网即可在「分镜」打开示例，在「教学」选择课程，或在「HTML」漫游。首次进入对话默认显示 Hiyori，切换到「模型」即可导入自己的模型。
 3. 在「设置」中填写本人的接口与密钥。DeepSeek 默认地址为 `https://api.deepseek.com/v1`，模型标识为 `deepseek-flash`，参考 [DeepSeek 更新日志](https://api-docs.deepseek.com/zh-cn/updates/)。兼容接口请核对服务地址再填写密钥。对话、AI 出题和 AI 分镜可能产生服务费用。
 4. 「设置 → 外观主题」可以即时切换风格、调整面板间距与动效。输入中的草稿保留。可按需自定义聊天和舞台背景。
 5. 希望从 Harness 调用时，另见[插件安装说明](https://github.com/aib-abc/YumeChat-Harness#双击安装)。只有 Agent、外部语音服务、Manim 制作等扩展能力才需要另配对应的运行环境。发布包没有预装个人 Skills。
 
-在 PowerShell 运行 `Get-FileHash .\YumeChat-2.0.0-x64.zip -Algorithm SHA256`，将结果与 Releases 上的 `SHA256SUMS.txt` 对照。
+在 PowerShell 运行 `Get-FileHash .\YumeChat-2.0.1-x64.zip -Algorithm SHA256`，将结果与 Releases 上的 `SHA256SUMS.txt` 对照。
 
 ## 五种新主题
 
@@ -54,22 +54,23 @@
 
 ![坂道来信实机画面](docs/screenshots/scene-guest.png)
 
-## Live2D 安装与许可
+<a id="live2d-安装与许可"></a>
+## Live2D 模型与许可
 
-打开「模型」查看两代运行库状态，阅读协议并选择「安装运行库」。应用会检查本机已配置的可信文件。首次安装后在角色页绑定模型。未手动绑定时，应用会在可运行的内置模型中优先使用 Hiyori。
+默认角色会使用 Hiyori。打开「模型」点击模型卡片，即可为当前角色换装。切换角色后，之前的绑定会保留。
 
-| 模型 | 格式 | 运行文件 |
+**导入自己的模型**　将包含贴图和动作的完整目录、ZIP，或目录中的 `.model.json` / `.model3.json` 拖进模型页。也可以用文件或文件夹选择器导入。点击新卡片，回到「对话」查看角色并展开动作抽屉。只有 `.moc` 或 `.moc3` 文件时，还需要对应的模型清单和贴图。
+
+![模型库与导入入口](docs/screenshots/models.png)
+
+| 随包模型 | 模型入口与格式 | 默认离线引擎 |
 | --- | --- | --- |
-| 11 | Cubism 2.1，.model.json | 单独提供获授权的 `live2d.min.js` |
-| ATRI、Hiyori | Cubism 3 及更新格式，.model3.json | 选择 [Cubism SDK for Web](https://www.live2d.com/en/sdk/download/web/) 的 ZIP 或 `live2dcubismcore.min.js` |
+| 11 | `.model.json` 与 `.moc` | YumeChat MOC，TypeScript 读取与 WebGL 绘制 |
+| ATRI、Hiyori | `.model3.json` 与 `.moc3` | [Purism Core 1.1.0](https://github.com/SakuraMotion/PurismCore/releases/tag/v1.1.0)，Web v5，© 2026 Sakura Motion Project，[MIT 许可原文](runtime/purism/LICENSE) |
 
-新版 SDK 不能代替旧版 2.1 文件。安装仅从用户选定的本机文件读取。确认新版本前，请核实来源和摘要。也可用 `YUMECHAT_LIVE2D_CORE_DIR` 指定包含已知可信版本的绝对目录。11 原始清单中一项动作缺少配套文件，加载器会跳过该项，保留其他动作。
-
-「设置 → Live2D」中可开关文字气泡，选择上、下、左、右位置，调整角色大小、位置和嘴型同步。若出现空白，请检查对应版本、模型绑定、显卡驱动和 WebGL 支持。
-
-![两代 Core 检测和安装入口](docs/screenshots/models.png)
-
-使用前请查看 [Live2D 专有软件许可](https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html) 和 [SDK 发布许可说明](https://www.live2d.com/en/sdk/license/)。二次发布、模型导入型应用或商业用途，请先向相关权利人核实适用条款。不要把本机安装的 Core 放入公开仓库或公开压缩包。
+- 旧版读取器支持 MOC 二进制修订号 9–11。11 的清单有一项动作缺文件，程序只跳过这一项。已测试表中三个模型的显示和动作，其他导出器版本、特殊效果或扩展功能可能有差异。
+- 新用户点击角色默认只播放动作，可在「设置 → Live2D」开启 AI 接话。这里也可以开关文字气泡、设定气泡方向、调整角色位置、缩放和嘴型同步。如果没有看到角色，先检查舞台开关、角色绑定、模型文件是否齐全，再检查显卡驱动和 WebGL。
+- 从 2.0.0 升级时，先备份旧数据，将新版本解压到单独目录。旧版曾自行配置的受信任运行库可继续使用。公开包不含专有 Cubism Core。若使用自有授权版本，请查阅 [Live2D 专有软件许可](https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html)与[发布许可说明](https://www.live2d.com/en/sdk/license/)。导入模型前请确认来源和使用权限。
 
 ## 开发与验证
 
@@ -90,12 +91,14 @@ npm run check:desktop
 npm run check:studio -- --themes --pages
 node scripts/selftest/lesson-check.cjs --media
 npm run selftest:desktop
+npm run selftest:live2d
+npm run check:offline
 npm run check:gallery
 node scripts/export-source.mjs --check
 npm run pack:win -- --targets zip --out release/windows
 ```
 
-若已取得两代 Core 的使用权，可在本地 `runtime/core/` 放入对应的两份文件，执行 `npm run selftest:live2d` 完成像素、动作与缺库恢复测试。普通构建始终排除 Core。本地开发测试可使用 `npm run pack:win -- --local-core --targets dir --out release/private-test`，此目录只能自用。打包前会核验 `public-assets.json` 中的运行资源散列。
+`selftest:live2d` 测试两代引擎、真实像素、动作和文字气泡。`check:offline` 从临时用户目录启动，禁用外部网络请求和自备引擎，检查默认模型、三种导入方式、角色绑定及动作播放。发布构建会根据 `public-assets.json` 核验资源，排除个人设置、Skills 与专有库。
 
 ## 隐私与反馈
 

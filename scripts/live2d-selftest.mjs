@@ -30,7 +30,7 @@ try {
   })
   const css = compileString('@use "tokens"; @use "pet";', { loadPaths: [join(cwd, 'src/renderer/src/styles')] }).css
   writeFileSync(join(output, 'test.html'), '<!doctype html><meta charset="utf-8"><style>* { box-sizing:border-box; }' + css + '</style><div style="width:400px;height:550px"><canvas></canvas></div><script type="module" src="./live2d-renderer.js"></script>')
-  const env = { ...process.env, YUMECHAT_TEST_MODELS: JSON.stringify(models), YUMECHAT_TEST_BUNDLED: process.argv.length === 2 ? '1' : '0' }
+  const env = { ...process.env, YUMECHAT_OPEN_ENGINES_ONLY: process.env.YUMECHAT_OPEN_ENGINES_ONLY || '1', YUMECHAT_TEST_MODELS: JSON.stringify(models), YUMECHAT_TEST_BUNDLED: process.argv.length === 2 ? '1' : '0' }
   delete env.ELECTRON_RUN_AS_NODE
   const run = spawnSync(electron, [join(output, 'live2d-main.cjs'), '--user-data-dir=' + join(output, 'profile')], {
     cwd, env, stdio: 'inherit', timeout: Math.max(60000, 24000 * models.length), windowsHide: true

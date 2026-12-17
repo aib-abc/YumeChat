@@ -290,7 +290,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     breathing: true,
     idleMotionGroup: 'Idle',
     tapMotionEnabled: true,
-    tapBehavior: 'chat',
+    tapBehavior: 'motion',
     bindings: [],
     autoMotionEnabled: false,
     motionMap: [],

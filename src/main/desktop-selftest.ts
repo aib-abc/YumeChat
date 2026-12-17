@@ -1,10 +1,12 @@
 import { app, dialog, webContents, screen, ipcMain } from 'electron'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { zipSync } from 'fflate'
+import { dirname, join, resolve } from 'node:path'
+import { runtimeDir } from './util'
 import { createMainWindow, broadcast, getChromeWindow } from './windows'
 import { stopScenes } from './ipc/scenes'
 import { getSettings, saveSession, saveSettings, flushStore } from './store'
-import type { ChatMessage } from '../shared/types'
+import type { ChatMessage, Live2DModelMeta } from '../shared/types'
 const sleep = (ms: number): Promise<void> => new Promise(r => setTimeout(r, ms))
 async function until(check: () => Promise<boolean> | boolean, label: string, timeout = 20000): Promise<void> {
   const end = Date.now() + timeout
@@ -14,7 +16,8 @@ async function until(check: () => Promise<boolean> | boolean, label: string, tim
 
 /** Real Electron smoke checks; --selftest-desktop selects a fresh temporary data directory before boot. */
 export async function runDesktopSelftest(): Promise<number> {
-  const out = join(app.isPackaged ? dirname(process.execPath) : app.getAppPath(), '.selftest', 'desktop')
+  const offlineModels = process.argv.includes('--offline-models')
+  const out = join(app.isPackaged ? dirname(process.execPath) : app.getAppPath(), '.selftest', 'desktop', offlineModels ? 'offline-models' : '')
   await mkdir(out, { recursive: true })
   const lines: string[] = ['Isolated data: ' + app.getPath('userData')]
   let fail = 0
@@ -41,13 +44,111 @@ export async function runDesktopSelftest(): Promise<number> {
       { id: 'g3', role: 'assistant', content: '那就从一阵风开始吧。\n\n镜头跟着信纸的一角，慢慢移向窗外。坡道尽头，一列电车正从树影里穿过去。', createdAt: Date.now()-15000 }
     ] })
   }
+  if (offlineModels) {
+    saveSettings({ ui: { ...getSettings().ui, layoutGap: 10, edgeChrome: false, theme: 'mint', motion: false },
+      live2d: { ...getSettings().live2d, showInApp: s.live2d.showInApp, bubbleEnabled: false, extraModels: [] } })
+  }
   const win = createMainWindow()
   let audioRequests = 0
-  win.webContents.session.webRequest.onBeforeRequest((details, cb) => { if (/check-missing-.*\.wav/.test(details.url)) audioRequests++; cb({}) })
+  win.webContents.session.webRequest.onBeforeRequest((details, cb) => {
+    if (/check-missing-.*\.wav/.test(details.url)) audioRequests++
+    cb({ cancel: offlineModels && /^(https?|wss?):/i.test(details.url) })
+  })
   const js = <T = any>(source: string): Promise<T> => win.webContents.executeJavaScript(source, true)
   const clickTab = async (label: string): Promise<void> => { await js(`Array.from(document.querySelectorAll('.tab-btn')).find(b=>b.querySelector('.lb')?.textContent.trim()===${JSON.stringify(label)})?.click()`); await sleep(300) }
   try {
     await until(() => js(`!!document.querySelector('.msg-scroll .msg-row')`), 'chat ready')
+    if (offlineModels) {
+      win.setContentSize(1350, 850)
+      win.webContents.setAudioMuted(true)
+      const core = await js('window.yuki.models.coreStatus()')
+      if (!core.cubism2 || !core.cubism4 || !core.legacy || !core.purism) throw new Error('Both bundled engines are required')
+      const root = runtimeDir()
+      const modelRoot = join(app.getPath('userData'), 'models')
+      if (!root || resolve(await js('window.yuki.models.rootDir()')) !== resolve(modelRoot)) throw new Error('Unexpected model directory')
+      await until(() => js("!!document.querySelector('.stage-panel button[title^=\"展开动作\"]:not(:disabled)') && document.querySelector('.stage-panel').innerText.includes('Hiyori')"), 'offline first launch', 35000)
+      check('offline engines and default model ready', !!core.purism && !!core.legacy)
+      // Create a real nested ZIP from public fixtures in this isolated profile only.
+      const files: Record<string, Uint8Array> = {}
+      const collect = async (dir: string, prefix: string): Promise<void> => {
+        for (const entry of await readdir(dir, { withFileTypes: true })) {
+          const path = join(dir, entry.name)
+          if (entry.isDirectory()) await collect(path, prefix + entry.name + '/')
+          else if (entry.isFile()) files[prefix + entry.name] = await readFile(path)
+        }
+      }
+      await collect(join(root, 'models', 'ATRI'), 'ATRI/')
+      const archive = join(app.getPath('userData'), 'ATRI.zip')
+      await writeFile(archive, zipSync(files, { level: 0 }))
+      const fixtures = [
+        { folder: '11', core: 'cubism2', label: 'v2', group: 'tap_body' },
+        { folder: 'Hiyori', core: 'cubism4', label: 'v3', group: 'TapBody' },
+        { folder: 'ATRI', core: 'cubism4', label: 'zip', group: 'mytalk' }
+      ]
+      for (const { folder, core: engine, label, group } of fixtures) {
+        const prefix = 'Live2D ' + label
+        const fixture = label === 'zip' ? archive : label === 'v3'
+          ? join(root, 'models', folder, 'Hiyori.model3.json') : join(root, 'models', folder)
+        const imported = await js<Live2DModelMeta & { error?: string }>('window.yuki.models.importPath(' + JSON.stringify(fixture) + ')')
+        if (!imported?.id || imported.error || imported.bundled || imported.core !== engine ||
+          resolve(imported.dir) !== resolve(modelRoot, imported.id)) throw new Error(prefix + ' import failed: ' + (imported?.error || 'invalid metadata'))
+        const listed = await js<Live2DModelMeta[]>('window.yuki.models.list()')
+        const copy = listed.find(m => m.id === imported.id)
+        check(prefix + ' imported through model IPC', !!copy && !copy.bundled && copy.coreAvailable !== false && copy.motions.includes(group),
+          { id: imported.id, entry: imported.entry, motions: imported.motions })
+        await clickTab('模型')
+        await until(() => js("!!document.querySelector('.model-card')"), prefix + ' model library')
+        await js("Array.from(document.querySelectorAll('.center-col .panel-head button')).find(b=>b.textContent.trim()==='刷新')?.click()")
+        const card = "Array.from(document.querySelectorAll('.model-card')).find(c=>!c.querySelector('.badge-core').textContent.includes('内置')&&c.querySelector('.mc-name').textContent===" + JSON.stringify(imported.name) + ")"
+        await until(() => js('!!' + card), prefix + ' imported card')
+        await js(card + '.click()')
+        await until(() => js('window.yuki.store.getCharacters().then(list=>list.some(c=>c.stage?.modelId===' + JSON.stringify(imported.id) + '))'), prefix + ' character binding')
+        broadcast('store:settingsChanged', saveSettings({ live2d: { ...getSettings().live2d, showInApp: true } }))
+        await clickTab('对话')
+        await until(() => js(`!!document.querySelector('.stage-panel button[title^="展开动作"]:not(:disabled)') &&
+          document.querySelector('.stage-panel').innerText.includes(${JSON.stringify(imported.name)}) && !document.querySelector('.stage-empty')`), prefix + ' stage', 35000)
+        await js(`document.querySelector('.stage-panel button[title^="展开动作"]').click()`)
+        const action = "Array.from(document.querySelectorAll('.motion-drawer .md-row:first-child button')).find(b=>b.textContent.trim()===" + JSON.stringify(group) + ")"
+        await until(() => js('!!' + action), prefix + ' action ' + group)
+        await sleep(500)
+        // Compare the real composited stage with and without its transparent canvas. This also
+        // works with Pixi's preserveDrawingBuffer=false, where late readPixels can be blank.
+        const region = await js(`(() => {
+          const c=document.querySelector('.stage-host > canvas'), r=c.getBoundingClientRect()
+          c.style.visibility='hidden'
+          return {x: Math.ceil(r.x), y: Math.ceil(r.y), width: Math.floor(r.width)-1, height: Math.floor(r.height)-1}
+        })()`)
+        const snapshot = async (): Promise<Buffer> => {
+          await win.webContents.capturePage(region)
+          await sleep(145)
+          return (await win.webContents.capturePage(region)).resize({ width: 240 }).toBitmap()
+        }
+        const background = await snapshot()
+        await js("document.querySelector('.stage-host > canvas').style.visibility=''")
+        await sleep(280)
+        const still = await snapshot()
+        const changed = (a: Buffer, b: Buffer): number => {
+          if (!a.length || a.length !== b.length) return 0
+          let count = 0
+          for (let i = 0; i < a.length; i += 4) {
+            if (Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]) > 45) count++
+          }
+          return count / (a.length / 4)
+        }
+        const coverage = changed(background, still)
+        check(prefix + ' non-empty model pixels', coverage > 0.01, { coverage })
+        await js(action + '.click()')
+        let movement = 0
+        for (let i = 0; i < 6; i++) {
+          movement = Math.max(movement, changed(still, await snapshot()))
+          if (movement > 0.004) break
+        }
+        check(prefix + ' action changes rendered pixels', movement > 0.0005 && !await js("!!document.querySelector('.stage-empty')"), { group, movement })
+        await writeFile(join(out, 'model-' + label + '.png'), (await win.webContents.capturePage()).toPNG())
+      }
+      check('no offline stage errors', !lines.some(line => /Uncaught |\[live2d\] load failed|WebGL: INVALID/i.test(line)))
+      return fail ? 1 : 0
+    }
     if (gallery) {
       win.setContentSize(1460, 980)
       const capture = async (name: string): Promise<void> => {
@@ -63,7 +164,7 @@ export async function runDesktopSelftest(): Promise<number> {
       const core = await js('window.yuki.models.coreStatus()')
       if (core.cubism4) await until(() => js("!!document.querySelector('.stage-panel')?.innerText.includes('Hiyori') && !document.querySelector('.stage-panel')?.innerText.includes('正在加载')"), 'first Live2D frame', 30000)
       if (!core.cubism2 && !core.cubism4) {
-        await until(() => js("!!document.querySelector('.stage-empty button')?.textContent.includes('安装运行库')"), 'setup prompt')
+        await until(() => js("!!document.querySelector('.stage-empty button')?.textContent.includes('检查模型与引擎')"), 'setup prompt')
         check('no Core loads before installation', !lines.some(line => line.includes('[live2d] load failed')))
       }
       check('gallery bundled models', (await js('window.yuki.models.list()')).length >= 3)

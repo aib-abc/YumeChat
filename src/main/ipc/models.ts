@@ -240,7 +240,12 @@ export function listModels(runtime = runtimeDir()): Live2DModelMeta[] {
     } catch { /* 单个模型不可读时，继续加载其他模型。 */ }
   }
   const cores = coreStatus()
-  for (const meta of out) meta.coreAvailable = cores[meta.core]
+  for (const meta of out) {
+    meta.coreAvailable = cores[meta.core]
+    meta.renderer = meta.core === 'cubism2'
+      ? cores.legacy ? 'legacy' : 'cubism'
+      : cores.purism ? 'purism' : 'cubism'
+  }
   out.sort((a, b) => b.importedAt - a.importedAt)
   return out
 }

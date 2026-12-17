@@ -22,6 +22,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run selftest
+      - run: npm run selftest:live2d
       - run: npm run build
       - run: npm run check:desktop
       - run: node scripts/export-source.mjs --check

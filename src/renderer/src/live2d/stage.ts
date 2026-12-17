@@ -669,7 +669,7 @@ export class Live2DStage {
     if (Object.keys(overrides).length) this.cfg = { ...this.cfg, ...overrides }
     this.unload(false)
     try {
-      const [display, source] = await Promise.all([loadDisplay(meta.core), modelSource(meta), this.ensureEngine()])
+      const [display, source] = await Promise.all([loadDisplay(meta.core, meta.renderer), modelSource(meta), this.ensureEngine()])
       if (!this.app || version !== this.loadVersion) return false
       const Live2DModel: any = display.Live2DModel
       Live2DModel.registerTicker(this.pixi.Ticker)
@@ -686,6 +686,7 @@ export class Live2DStage {
       this.syncVisibility()
 
       const core = model.internalModel.coreModel
+      if (meta.renderer === 'legacy') model.once('destroy', () => core.release())
       this.bridge = makeParamBridge(core, this.kind)
       this.resolveIds()
       this.resolvedMouthId = this.pickMouthParam()
@@ -1067,7 +1068,7 @@ export class Live2DStage {
   ): Promise<ExtraLayer | null> {
     if (!this.app) return null
     try {
-      const [display, source] = await Promise.all([loadDisplay(meta.core), modelSource(meta)])
+      const [display, source] = await Promise.all([loadDisplay(meta.core, meta.renderer), modelSource(meta)])
       if (this.disposed || !this.app) return null
       const Live2DModel: any = display.Live2DModel
       Live2DModel.registerTicker(this.pixi.Ticker)
@@ -1082,6 +1083,7 @@ export class Live2DStage {
       model.anchor.set(0.5, 0.5)
       this.app.stage.addChild(model)
       const core = model.internalModel.coreModel
+      if (meta.renderer === 'legacy') model.once('destroy', () => core.release())
       const kind: 'cubism2' | 'cubism4' = meta.core
       const slots = kind === 'cubism4' ? SLOTS_C4 : SLOTS_C2
       const bridge = makeParamBridge(core, kind)

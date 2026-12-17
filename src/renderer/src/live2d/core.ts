@@ -4,19 +4,53 @@ type Core = Live2DModelMeta['core']
 type Display = typeof import('pixi-live2d-display/cubism2')
 const engines = new Map<Core, Promise<Display>>()
 
-function inject(core: Core): Promise<void> {
+// pixi-live2d-display 0.4 reads Cubism 4's per-drawable render order.
+// Purism 1.1 exposes this same live WASM view on Model (including in its v5 build).
+function adaptPurism(core: any): typeof window.Live2DCubismCore {
+  const { Model } = core
+  class PixiModel extends Model {
+    static fromMoc(moc: unknown) {
+      const model = Model.fromMoc(moc)
+      if (!model) return model
+      const { drawables } = model
+      drawables.renderOrders ??= model.renderOrders
+      // Pixi clears the clipping texture every frame, then draws only masks
+      // marked as moved. Its update() resets flags *before* that draw pass.
+      // Keep only mask sources dirty, including static eye and mouth masks.
+      const sources = new Set<number>()
+      for (const mask of drawables.masks) for (const index of mask) sources.add(index)
+      if (sources.size) {
+        const reset = drawables.resetDynamicFlags.bind(drawables)
+        const vertexPositionsChanged = 1 << 5
+        drawables.resetDynamicFlags = () => {
+          reset()
+          for (const index of sources) drawables.dynamicFlags[index] |= vertexPositionsChanged
+        }
+      }
+      return model
+    }
+  }
+  return Object.assign(Object.create(core), { Model: PixiModel })
+}
+
+function inject(core: Core, renderer?: Live2DModelMeta['renderer']): Promise<void> {
+  if (core === 'cubism2' && renderer === 'legacy') {
+    return import('./legacy/engine').then(module => module.installLegacy())
+  }
+  const purism = core === 'cubism4' && renderer === 'purism'
   const available = (): boolean => !!(window as any)[core === 'cubism2' ? 'Live2D' : 'Live2DCubismCore']
   const file = core === 'cubism2' ? 'live2d.min.js' : 'live2dcubismcore.min.js'
   if (available()) return Promise.resolve()
   return new Promise((resolve, reject) => {
     const script = document.createElement('script')
-    script.src = 'yuki://runtime/core/' + file
+    script.src = purism ? 'yuki://runtime/purism/purismcore.js' : 'yuki://runtime/core/' + file
     const finish = (): void => {
       clearTimeout(timer)
       script.remove()
       script.onerror = script.onload = null
+      if (purism && (window as any).PurismCore) window.Live2DCubismCore = adaptPurism((window as any).PurismCore)
       if (available()) resolve()
-      else reject(new Error('无法载入 ' + file + '，请在「模型」页安装对应运行库后重试。'))
+      else reject(new Error('无法载入 ' + (purism ? 'Purism Core' : file) + '，请确认程序已经完整解压。'))
     }
     const timer = setTimeout(finish, 15000)
     script.onload = finish
@@ -26,10 +60,10 @@ function inject(core: Core): Promise<void> {
 }
 
 /** 组合入口在求值时会同时访问两种全局对象，缺任意一个都将导致另一个不可用。 */
-export function loadDisplay(core: Core): Promise<Display> {
+export function loadDisplay(core: Core, renderer?: Live2DModelMeta['renderer']): Promise<Display> {
   const existing = engines.get(core)
   if (existing) return existing
-  const task = inject(core).then(async () => {
+  const task = inject(core, renderer).then(async () => {
     const display = core === 'cubism2'
       ? await import('pixi-live2d-display/cubism2')
       : await import('pixi-live2d-display/cubism4')

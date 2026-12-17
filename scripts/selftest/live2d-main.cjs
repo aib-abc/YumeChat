@@ -18,12 +18,13 @@ async function check(meta) {
   if (process.env.YUMECHAT_TEST_DEBUG) {
     win.webContents.on('console-message', (_e, _level, message) => console.log(message.slice(0, 300)))
   }
-  const coreFile = meta?.core === 'cubism4' ? 'live2dcubismcore.min.js' : 'live2d.min.js'
+  const coreFile = meta?.renderer === 'purism' ? '/purism/purismcore.js' :
+    meta?.core === 'cubism4' ? '/core/live2dcubismcore.min.js' : '/core/live2d.min.js'
   let block = true
   session.defaultSession.webRequest.onBeforeRequest((req, callback) => {
     const url = new URL(req.url)
     const allowed = ['file:', 'blob:', 'data:', 'yuki:'].includes(url.protocol)
-    const denied = url.hostname === 'runtime' && (block || !meta || url.pathname !== '/core/' + coreFile)
+    const denied = url.hostname === 'runtime' && (block || !meta || url.pathname !== coreFile)
     callback({ cancel: !allowed || denied })
   })
   try {
@@ -48,7 +49,11 @@ app.whenReady().then(async () => {
   await check(null)
   if (catalog.length !== models.length) throw new Error('部分目录没有找到模型定义文件')
   if (catalog.length) {
-    for (const meta of catalog) meta.coreAvailable = available[meta.core]
+    for (const meta of catalog) {
+      meta.coreAvailable = available[meta.core]
+      meta.renderer = meta.core === 'cubism2' ? (available.legacy ? 'legacy' : 'cubism') : (available.purism ? 'purism' : 'cubism')
+      console.log('Engine', meta.name, meta.renderer)
+    }
     const disabled = catalog.map(m => ({...m,coreAvailable:false}))
     if (pickStageModel(disabled) || pickStageModel(disabled,disabled[0].id)) throw Error('Missing Core should not start a stage')
     for (const m of disabled) {
@@ -63,7 +68,7 @@ app.whenReady().then(async () => {
   let failures = 0
   for (const meta of catalog) {
     try {
-      if (!available[meta.core]) throw new Error('缺少对应的 Cubism 运行库')
+      if (!available[meta.core]) throw new Error('对应的模型引擎不可用')
       await check(meta)
     } catch (error) {
       console.error('FAIL', meta.name, error.message)

@@ -128,7 +128,7 @@ const runtime = pkg.build.extraResources[0]
 if (runtime.from !== 'runtime' || runtime.to !== 'runtime' || pkg.build.extraResources.length !== 1 ||
     JSON.stringify(assets) !== JSON.stringify(runtime.filter.map(name => 'runtime/' + name))) throw Error('Unexpected bundle filter')
 for (const file of assets) {
-  if (!/^runtime\/(icons|models|lessons|scenes)\//.test(file) || file.includes('..') ||
+  if (!/^runtime\/(icons|models|lessons|scenes|purism)\//.test(file) || file.includes('..') ||
       createHash('sha256').update(readFileSync(join(root,file))).digest('hex') !== manifest[file]) {
     throw Error('Resource mismatch: ' + file)
   }

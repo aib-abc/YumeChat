@@ -966,6 +966,7 @@ export interface Live2DModelMeta {
   /** 安装包内置模型仅供读取。缩略图保存在用户数据目录。 */
   bundled?: boolean
   coreAvailable?: boolean
+  renderer?: 'legacy' | 'purism' | 'cubism'
   missingMotions?: string[]
   name: string
   entry: string

@@ -124,7 +124,7 @@ function installMocks() {
     },
     'scenes:list': () => ({ activeId: null, items: [] }),
     'teach:lessons': () => [],
-    'models:coreStatus': () => ({ cubism2: false, cubism4: false }),
+    'models:coreStatus': () => ({ cubism2: true, cubism4: true, legacy: true, purism: true }),
     'teach:list': () => [],
     'teach:env': () => ({ ok: true, python: true, manim: true, latex: true }),
     'runtime:status': () => ({ mirror: '' }),

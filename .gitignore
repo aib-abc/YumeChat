@@ -101,6 +101,9 @@ runtime/core/
 !/build/icon.ico
 !/build/icon.png
 !/build/yume.png
+!/runtime/purism/
+!/runtime/purism/purismcore.js
+!/runtime/purism/LICENSE
 !/runtime/icons/
 !/runtime/icons/app-16.png
 !/runtime/icons/app-24.png

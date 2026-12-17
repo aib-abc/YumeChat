@@ -42,6 +42,7 @@ window.testEmpty = async () => {
   }
 }
 
+window.addEventListener('error', e => { failure = e.error?.stack || e.message })
 window.testModel = async meta => {
   const ok = await stage.load(meta, { offsetX: 0.5, offsetY: 0.5, userScale: 0.85 })
   if (!ok || !stage.hasModel) throw new Error(failure || '未加载模型')
@@ -53,6 +54,15 @@ window.testModel = async meta => {
     bounds = stage.visibleBox()
   }
   if (!bounds || bounds.w < 4 || bounds.h < 4) throw new Error('画布没有可见像素')
+  if (meta.renderer === 'purism') {
+    const model = stage.model.internalModel.coreModel
+    const masks = model.getDrawableMasks()
+    const sources = new Set(masks.flatMap(mask => Array.from(mask)))
+    if (meta.name === 'Hiyori' && !sources.size) throw new Error('未读取眼部遮罩')
+    for (const index of sources) {
+      if (!model.getDrawableDynamicFlagVertexPositionsDidChange(index)) throw new Error('遮罩被错误跳过 ' + index)
+    }
+  }
   let animation = '无动作组'
   if (group) {
     const started = await stage.model.motion(group, 0, 3)
@@ -68,5 +78,6 @@ window.testModel = async meta => {
     animation = group + ' 动作与像素变化通过'
   }
   stage.destroy()
+  if (failure) throw new Error(failure)
   return [meta.name, meta.core, Math.round(bounds.w) + '×' + Math.round(bounds.h), animation].join(' · ')
 }

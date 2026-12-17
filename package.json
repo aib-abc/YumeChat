@@ -1,6 +1,6 @@
 {
   "name": "yumechat",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "YumeChat · Live2D 语音对话、互动课堂、分镜创作与三维漫步",
   "author": {
     "name": "aib-abc"
@@ -15,7 +15,7 @@
     "start": "electron-vite preview",
     "fetch": "node scripts/fetch-runtime.mjs",
     "icons": "node scripts/make-icons.mjs",
-    "selftest": "tsc -p scripts/selftest/tsconfig.json && node .selftest/scripts/selftest/runner.js && node scripts/selftest/resolve-check.mjs && node scripts/selftest/icon-check.mjs && node scripts/selftest/audio-cache-check.mjs && node scripts/selftest/directory-stats-check.mjs && node scripts/selftest/store-check.mjs && node scripts/selftest/scenes-check.mjs && node scripts/selftest/performance-check.mjs && node scripts/selftest/storyboard-format-check.mjs",
+    "selftest": "tsc -p scripts/selftest/tsconfig.json && node .selftest/scripts/selftest/runner.js && node scripts/selftest/resolve-check.mjs && node scripts/selftest/icon-check.mjs && node scripts/selftest/audio-cache-check.mjs && node scripts/selftest/directory-stats-check.mjs && node scripts/selftest/store-check.mjs && node scripts/selftest/scenes-check.mjs && node scripts/selftest/performance-check.mjs && node scripts/selftest/storyboard-format-check.mjs && node scripts/selftest/legacy-check.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "check:studio": "node scripts/selftest/studio-check.cjs",
     "check:desktop": "node scripts/check-desktop-build.mjs",
@@ -25,8 +25,9 @@
     "pack:win": "node scripts/pack-win.mjs",
     "pack:both": "node scripts/pack-both.mjs",
     "pack": "node scripts/pack-win.mjs",
-    "selftest:live2d": "node scripts/live2d-selftest.mjs runtime/models/11 runtime/models/ATRI runtime/models/Hiyori",
-    "check:gallery": "electron . --selftest-desktop --gallery"
+    "selftest:live2d": "node scripts/live2d-selftest.mjs",
+    "check:gallery": "electron . --selftest-desktop --gallery",
+    "check:offline": "electron . --selftest-desktop --offline-models"
   },
   "dependencies": {
     "electron-log": "5.2.4",
@@ -231,6 +232,8 @@
           "models/Hiyori/motions/Hiyori_m08.motion3.json",
           "models/Hiyori/motions/Hiyori_m09.motion3.json",
           "models/Hiyori/motions/Hiyori_m10.motion3.json",
+          "purism/LICENSE",
+          "purism/purismcore.js",
           "scenes/slope-letter.html",
           "scenes/sunshower-harbor.html"
         ]

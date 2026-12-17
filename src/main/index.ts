@@ -1,5 +1,5 @@
 import { app, BrowserWindow, globalShortcut } from 'electron'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { applyCustomDataDir, migrateFromLegacy } from './datadir'
 import { registerAppProtocol, registerPrivilegedSchemes } from './protocol'
@@ -39,9 +39,15 @@ import { registerSceneIPC, stopScenes } from './ipc/scenes'
 
 const desktopSelftest = process.argv.includes('--selftest-desktop')
 if (desktopSelftest) {
-  const dir = join(app.getPath('temp'), 'YumeChat-desktop-check-' + process.pid)
-  mkdirSync(dir, { recursive: true })
+  const dir = mkdtempSync(join(app.getPath('temp'), 'YumeChat-desktop-check-'))
   app.setPath('userData', dir)
+  app.setPath('sessionData', dir)
+  if (process.argv.includes('--offline-models')) {
+    process.env.YUMECHAT_OPEN_ENGINES_ONLY = '1'
+    delete process.env.YUMECHAT_LIVE2D_CORE_DIR
+    delete process.env.YUKI_LIVE2D_CORE_DIR
+    app.commandLine.appendSwitch('disable-background-networking')
+  }
 } else applyCustomDataDir()
 registerPrivilegedSchemes()
 app.commandLine.appendSwitch('enable-features', 'CanvasOopRasterization')

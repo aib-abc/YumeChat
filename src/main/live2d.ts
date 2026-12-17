@@ -16,6 +16,7 @@ const digest = (data: Buffer): string => createHash('sha256').update(data).diges
 
 /** 返回已经验证的同一份字节。外部目录只接受固定摘要，个人安装目录允许已确认的其他版本。 */
 export function readCubismCore(file: string): Buffer | undefined {
+  if (process.env.YUMECHAT_OPEN_ENGINES_ONLY === '1') return
   const engine = Object.values(engines).find(e => e.file === file)
   if (!engine) return
   const runtime = runtimeDir()
@@ -42,10 +43,30 @@ export function readCubismCore(file: string): Buffer | undefined {
   }
 }
 
+// Purism Core 1.1.0, Web v5 ABI. The self-contained WebAssembly module is picked
+// from packaged resources only. Never execute an unverified replacement.
+let verifiedPurism: Buffer | undefined
+export function readPurism(): Buffer | undefined {
+  if (verifiedPurism) return verifiedPurism
+  const root = runtimeDir() || (!app.isPackaged ? join(process.cwd(), 'runtime') : '')
+  if (!root) return
+  try {
+    const path = join(root, 'purism', 'purismcore.js')
+    if (statSync(path).size !== 256528) return
+    const data = readFileSync(path)
+    if (digest(data) === '3eec0b1e6cd20bab0773744228aac21f4c882dbef708c28379ba6315a11b15f4') verifiedPurism = data
+    return verifiedPurism
+  } catch { return }
+}
+
 export function coreStatus() {
+  const original2 = !!readCubismCore(engines.cubism2.file)
+  const original4 = !!readCubismCore(engines.cubism4.file)
   return {
-    cubism2: !!readCubismCore(engines.cubism2.file),
-    cubism4: !!readCubismCore(engines.cubism4.file)
+    cubism2: true,
+    cubism4: original4 || !!readPurism(),
+    legacy: !original2,
+    purism: !original4
   }
 }
 

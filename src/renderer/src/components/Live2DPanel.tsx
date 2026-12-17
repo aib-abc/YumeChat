@@ -545,16 +545,16 @@ function Live2DPanel(): JSX.Element {
             <span className="big">未能显示 {wantedModel?.name}</span>
             <span style={{ overflowWrap: 'anywhere' }}>{loadError}</span>
             <button className="btn sm" style={{ pointerEvents: 'auto' }} onClick={() => setTab('models')}>
-              检查运行库和模型
+              检查模型与引擎
             </button>
           </div>
         ) : null}
         {!wantedModelId && theme === 'cyber' ? <HoloSkull /> : null}
         {!wantedModelId ? (
           <div className={'stage-empty' + (theme === 'cyber' ? ' holo' : '')}>
-            <span className="big">{setupNeeded ? '启用 ' + setupLabel + ' 舞台' : '让角色来到舞台'}</span>
+            <span className="big">{setupNeeded ? setupLabel + ' 引擎暂不可用' : '为角色选择模型'}</span>
             <button className="btn sm" style={{ pointerEvents: 'auto' }} onClick={() => setTab('models')}>
-              {setupNeeded ? '查看协议与安装运行库' : '模型与运行库'}
+              {setupNeeded ? '检查模型与引擎' : '打开模型库'}
             </button>
           </div>
         ) : null}

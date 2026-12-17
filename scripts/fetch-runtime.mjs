@@ -1,4 +1,4 @@
-// 获取面捕资源。Live2D 专有运行库由用户在应用内从获授权的 SDK 安装。
+// 获取可选的面捕资源。两代模型引擎均随应用发布。
 import { mkdir, writeFile, stat } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -60,6 +60,4 @@ async function grab(t) {
 
 for (const target of TARGETS) await grab(target)
 
-console.log('Live2D 运行库会从本地 runtime/core、用户安装位置或 YUMECHAT_LIVE2D_CORE_DIR 按文件校验。')
-console.log('需要补装时，在「模型」页选择已授权的 SDK 压缩包或核心库文件。')
-console.log('官方 Web SDK https://www.live2d.com/en/sdk/download/web/')
+console.log('模型引擎已内置。请在「模型」中直接导入模型。')

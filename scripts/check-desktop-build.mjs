@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,4 +22,11 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 if (!pkg.build.extraResources.some(r => r.from === 'runtime' && r.to === 'runtime' && !r.filter?.some(f => f.startsWith('!scenes')))) {
   throw new Error('打包配置未包含内置风景资源')
 }
-console.log('桌面资源检查通过，包含 6 个窗口入口、坂道来信与小渔港。')
+const manifest = JSON.parse(readFileSync(join(root, 'public-assets.json'), 'utf8'))
+for (const file of ['purism/purismcore.js', 'purism/LICENSE']) {
+  const digest = createHash('sha256').update(readFileSync(join(root, 'runtime', file))).digest('hex')
+  if (manifest['runtime/' + file] !== digest || !pkg.build.extraResources.some(r => r.to === 'runtime' && r.filter?.includes(file))) {
+    throw new Error('缺失或未验证的离线引擎资源 ' + file)
+  }
+}
+console.log('桌面资源检查通过，包含 6 个窗口入口、离线引擎、坂道来信与小渔港。')

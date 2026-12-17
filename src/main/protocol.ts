@@ -4,7 +4,7 @@ import { extname, join, normalize, sep } from 'node:path'
 import { Readable } from 'node:stream'
 import { runtimeDir, userDir } from './util'
 import { shotDir } from './shotdir'
-import { bundledModelDirs, readCubismCore } from './live2d'
+import { bundledModelDirs, readCubismCore, readPurism } from './live2d'
 
 export function registerPrivilegedSchemes(): void {
   protocol.registerSchemesAsPrivileged([
@@ -103,8 +103,8 @@ export function registerAppProtocol(): void {
           baseDir = userDir('teaching')
           break
         case 'runtime': {
-          if (rel === 'core/live2d.min.js' || rel === 'core/live2dcubismcore.min.js') {
-            const core = readCubismCore(rel.slice(5))
+          if (rel === 'purism/purismcore.js' || rel === 'core/live2d.min.js' || rel === 'core/live2dcubismcore.min.js') {
+            const core = rel === 'purism/purismcore.js' ? readPurism() : readCubismCore(rel.slice(5))
             if (!core) return new Response('missing Live2D core', { status: 404 })
             return new Response(request.method === 'HEAD' ? null : Uint8Array.from(core), {
               headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store', 'Content-Type': 'text/javascript' }

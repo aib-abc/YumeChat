@@ -208,7 +208,7 @@ const api = {
 
   // ------------------------------ 模型库 ----------------------------------
   models: {
-    coreStatus: (): Promise<{ cubism2: boolean; cubism4: boolean }> => ipcRenderer.invoke('models:coreStatus'),
+    coreStatus: (): Promise<{ cubism2: boolean; cubism4: boolean; legacy: boolean; purism: boolean }> => ipcRenderer.invoke('models:coreStatus'),
     installCore: (): Promise<{ canceled?: boolean; installed?: string[]; error?: string }> => ipcRenderer.invoke('models:installCore'),
     list: (): Promise<Live2DModelMeta[]> => ipcRenderer.invoke('models:list'),
     importDialog: (): Promise<any> => ipcRenderer.invoke('models:importDialog'),

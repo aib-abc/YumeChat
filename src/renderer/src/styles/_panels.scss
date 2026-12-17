@@ -391,3 +391,203 @@
     color: var(--ink);
   }
 }
+
+// 模型库独立样式，不影响角色管理页共用的卡片。
+.models-wrap {
+  --model-stroke: var(--joint, 2px solid var(--ink));
+  --model-paper: color-mix(in srgb, var(--paper-2) 83%, var(--bg-1));
+  .panel-head { min-height: 50px; height: auto; padding-block: 9px; flex-wrap: wrap; }
+  .model-count {
+    border-radius: 12px;
+    padding: 2px 7px;
+    background: var(--a1-dim);
+    font: 700 11px var(--font-mono);
+  }
+  .model-shelf { max-width: 1140px; margin: auto; container-type: inline-size; }
+  .model-drop, .model-import-actions, .model-shelf-head, .model-custom-engine {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  }
+  .model-drop {
+    border: 1.5px dashed color-mix(in srgb, var(--ink) 47%, transparent);
+    border-radius: var(--r-lg);
+    gap: 14px;
+    padding: 19px 22px;
+    background: color-mix(in srgb, var(--a2-dim) 34%, var(--model-paper));
+    transition: background-color var(--dur), border-color var(--dur);
+  }
+  .model-import-mark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--r-md);
+    border: var(--model-stroke);
+    background: var(--model-paper);
+    box-shadow: var(--sh-1);
+    transform: rotate(-5deg);
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .model-import-copy {
+    flex: 1 1 280px;
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+    strong { font-size: 15px; color: var(--ink); }
+  }
+  .drag-over {
+    outline: 2px dashed var(--a1);
+    outline-offset: -8px;
+    .model-drop { border-color: var(--ink); background: var(--a1-dim); }
+    .model-import-mark { transform: translateY(-3px) rotate(0); }
+  }
+  .model-shelf-head {
+    margin: 26px 0 14px;
+    color: var(--ink-soft);
+    font-size: 12px;
+    strong {
+      max-width: 100%;
+      color: var(--ink);
+      font-size: 16px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+  }
+  .grid-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 282px), 1fr));
+    gap: 18px;
+  }
+  .model-card {
+    --mark: var(--a2);
+    --mark-edge: color-mix(in srgb, var(--mark) 32%, var(--ink));
+    --mark-deep: color-mix(in srgb, var(--mark) 70%, var(--ink));
+    --mark-mid: color-mix(in srgb, var(--mark) 56%, var(--paper-2));
+    --mark-light: color-mix(in srgb, var(--mark) 16%, var(--paper-2));
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--model-paper);
+    border: var(--model-stroke);
+    &[data-shape='1'] { --mark: var(--a3); }
+    &[data-shape='2'] { --mark: var(--a1); }
+    &[data-unavailable] { cursor: default; }
+    &.active {
+      background: var(--model-paper);
+      box-shadow: 0 0 0 2px var(--a1), var(--sh-2);
+      &::after { display: none; }
+    }
+    .thumb {
+      height: clamp(160px, 18cqi, 210px);
+      border-bottom: 1px solid var(--line-2);
+      background:
+        radial-gradient(circle, color-mix(in srgb, var(--mark-edge) 14%, transparent) .8px, transparent 1px) 0 0 / 11px 11px,
+        linear-gradient(140deg, var(--mark-light), color-mix(in srgb, var(--mark) 7%, var(--model-paper)));
+    }
+    .model-mark { width: min(71%, 206px); height: 90%; margin-top: 12px; }
+    .model-fold {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform .32s var(--ease-out);
+    }
+    &:is(:hover, :focus-within) .model-fold { transform: translateY(-4px) rotate(3deg); }
+    .model-selected, .badge-core {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      top: 11px;
+      padding: 4px 8px;
+      border: 1px solid var(--line-2);
+      border-radius: var(--r-pill);
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.3;
+      background: var(--model-paper);
+    }
+    .badge-core { left: 11px; }
+    .model-selected {
+      position: absolute;
+      z-index: 2;
+      right: 11px;
+      background: var(--ink);
+      color: var(--bg-1);
+    }
+    .mc-body { display: flex; flex: 1; flex-direction: column; padding: 15px; }
+    .mc-name { font-size: 17px; }
+    .mc-sub { margin: 7px 0 16px; font-size: 11px; gap: 6px 12px; color: var(--ink-soft); }
+    .mc-sub span:last-child { margin-left: auto; font-variant-numeric: tabular-nums; }
+    .model-issue { font-size: 12px; margin-bottom: 12px; color: var(--err); }
+    .mc-act {
+      margin-top: auto;
+      gap: 7px;
+      .btn { height: 30px; padding-inline: 9px; justify-content: center; }
+      .btn[aria-pressed='true'] { border-color: var(--a1); color: var(--ink); }
+      .model-tool { width: 30px; padding: 0; margin-left: auto; }
+      .model-delete { margin-left: 0; color: var(--err); }
+    }
+  }
+  .model-engines {
+    margin: 24px 0 0;
+    color: var(--ink-soft);
+    font-size: 12px;
+    border-top: 1px solid var(--line-2);
+    summary { cursor: pointer; }
+    > summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 15px 2px;
+      font-weight: 700;
+      list-style: none;
+      &::-webkit-details-marker { display: none; }
+      > svg { transition: transform var(--dur); }
+    }
+    &[open] > summary > svg { transform: rotate(180deg); }
+    .model-health {
+      margin-right: auto;
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      &[data-ready='true'] svg { color: var(--ok); }
+    }
+    .model-engine-info {
+      display: grid;
+      gap: 14px;
+      padding: 16px 18px;
+      line-height: 1.6;
+      background: var(--model-paper);
+      border-radius: var(--r-md);
+      border: 1px solid var(--line-2);
+      dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 20px; margin: 0; }
+      dt { font-weight: 700; color: var(--ink); }
+      dd { margin: 0; }
+      code { user-select: text; overflow-wrap: anywhere; }
+    }
+    .model-licenses {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      button {
+        padding: 0;
+        border: none;
+        color: inherit;
+        background: none;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        cursor: pointer;
+        &:hover { color: var(--ink); }
+      }
+    }
+    .model-custom-engine { justify-content: space-between; }
+  }
+  :is(summary, button):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @container (max-width: 680px) {
+    .model-drop { padding: 16px; gap: 12px; }
+    .model-import-copy { flex-basis: calc(100% - 56px); }
+    .model-import-actions { width: 100%; }
+    .model-import-actions .btn { flex: 1; justify-content: center; }
+  }
+}
