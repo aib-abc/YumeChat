@@ -1,0 +1,182 @@
+/* ---------------------------- 沉浸模式 ---------------------------------- */
+/* 聊天区收起来之后，舞台铺满窗口；输入框浮在底部，AI 回复用气泡飘在舞台上 */
+
+.main-area.immersive {
+  padding: 10px;
+  gap: 0;
+}
+
+.right-col.immersive {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  position: relative;
+
+  .stage-panel {
+    height: 100%;
+  }
+}
+
+.imm-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* 不挡模型的点击/拖动 */
+  z-index: 4;
+}
+
+/* ---------------------------- 气泡 -------------------------------------- */
+.stage-bubbles {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(560px, 72%);
+  transition: opacity var(--dur) var(--ease);
+
+  &.pos-tl { left: 18px; top: 16px; align-items: flex-start; }
+  &.pos-tc { left: 50%; top: 16px; transform: translateX(-50%); align-items: center; }
+  &.pos-tr { right: 18px; top: 16px; align-items: flex-end; }
+  &.pos-bl { left: 18px; bottom: 262px; align-items: flex-start; }
+  &.pos-bc { left: 50%; bottom: 262px; transform: translateX(-50%); align-items: center; }
+  &.pos-br { right: 18px; bottom: 262px; align-items: flex-end; }
+}
+
+.stage-bubble {
+  max-width: 100%;
+  padding: 12px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+  animation: popIn 0.24s var(--ease-bounce) both;
+  pointer-events: none;
+
+  /* 纸：白纸 + 墨线 + 硬阴影（默认） */
+  &.st-paper {
+    background: var(--paper-2);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: var(--sh-2);
+  }
+  /* 玻璃：半透明 + 模糊 */
+  &.st-glass {
+    background: color-mix(in srgb, var(--paper-2) 62%, transparent);
+    color: var(--ink);
+    border: 2px solid color-mix(in srgb, var(--ink) 70%, transparent);
+    border-radius: 16px;
+    backdrop-filter: blur(10px) saturate(1.2);
+    box-shadow: var(--sh-2);
+  }
+  /* 墨：深色底 + 浅字 */
+  &.st-ink {
+    background: color-mix(in srgb, var(--ink) 88%, transparent);
+    color: var(--paper-2);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: var(--sh-2);
+  }
+  /* 云：柔和圆角 + 淡描边 */
+  &.st-cloud {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--paper-2) 96%, transparent),
+      color-mix(in srgb, var(--a2-dim) 40%, var(--paper-2))
+    );
+    color: var(--ink);
+    border: 2px solid color-mix(in srgb, var(--a1) 55%, var(--ink));
+    border-radius: 22px;
+    box-shadow: var(--sh-1);
+  }
+}
+
+/* ---------------------------- 底部输入区 -------------------------------- */
+.imm-bottom {
+  position: absolute;
+  left: 50%;
+  /* 舞台底部有两条工具条（缩放/追踪 + 点击/口型），输入框要抬到它们上面去 */
+  bottom: 128px;
+  transform: translateX(-50%);
+  width: min(760px, 86%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: auto;
+
+  .imm-tools {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+    border: 2px solid var(--ink);
+    box-shadow: var(--sh-1);
+    backdrop-filter: blur(6px);
+  }
+
+  .imm-composer {
+    width: 100%;
+    border-radius: var(--r-lg);
+    border: 2px solid var(--ink);
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    box-shadow: var(--sh-2);
+    backdrop-filter: blur(8px);
+    padding: 8px 10px 6px;
+    overflow: hidden;
+
+    .composer {
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+    .composer .box {
+      border: 2px solid var(--line-2);
+      background: var(--paper-2);
+    }
+  }
+}
+/* 贴底模式：输入框并进舞台工具条那一排，居中 */
+.stage-bar .imm-inline {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  margin: 0 6px;
+
+  .composer {
+    width: min(660px, 100%);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+
+    .box {
+      border: 2px solid var(--ink);
+      background: var(--paper-2);
+      box-shadow: var(--sh-1);
+      border-radius: var(--r-md);
+    }
+  }
+}
+
+/* 自由拖拽模式的把手 */
+.imm-grip {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+  color: var(--ink);
+  cursor: grab;
+  &:active {
+    cursor: grabbing;
+    background: var(--a1);
+    color: #fff;
+  }
+}

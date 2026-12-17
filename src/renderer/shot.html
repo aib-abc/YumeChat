@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' yuki: blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' yuki: blob:; style-src 'self' 'unsafe-inline' yuki:; img-src 'self' yuki: data: blob:; media-src 'self' yuki: blob: data:; connect-src 'self' yuki: blob: data:; font-src 'self' yuki: data:; worker-src 'self' blob: yuki:;"
+    />
+    <title>YumeChat 截图</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        cursor: crosshair;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="shot-root"></div>
+    <script type="module" src="/src/shot.tsx"></script>
+  </body>
+</html>

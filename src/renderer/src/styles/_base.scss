@@ -1,0 +1,362 @@
+* {
+  box-sizing: border-box;
+  -webkit-user-drag: none;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: calc(13.5px * var(--font-scale));
+  color: var(--t1);
+  background: var(--bg-1);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: var(--ink);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  opacity: 0.6;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--a1);
+  background-clip: padding-box;
+}
+
+::selection {
+  background: var(--a1);
+  color: #fff;
+}
+
+/* ---------------------------- 背景层 ------------------------------------ */
+/* 纸面 + 方眼格 + 漫画网点 + 斜线速度线 + 樱花花瓣，全部是图案而非渐变 */
+.bg-root {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--bg-1);
+  /* 背景层是整个应用最贵的一块（多层渐变 + mask）：把布局/重绘范围锁在这里，
+     主题切换时不让它波及外面的面板 */
+  contain: layout paint style;
+}
+
+.bg-root::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at center, color-mix(in srgb, var(--ink) 22%, transparent) 1.15px, transparent 1.3px);
+  background-size: 11px 11px;
+  opacity: 0.5;
+  mask-image: radial-gradient(130% 95% at 50% 0%, #000 8%, transparent 78%);
+  pointer-events: none;
+}
+
+.bg-root::after {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 40%,
+    color-mix(in srgb, var(--ink) 6%, transparent) 0deg 0.35deg,
+    transparent 0.35deg 3.2deg
+  );
+  mask-image: radial-gradient(closest-side at 50% 40%, transparent 34%, #000 88%);
+  opacity: 0.75;
+  pointer-events: none;
+  animation: spinSlow 180s linear infinite;
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 斜向速度线（漫画分镜的动感线），用重复细线而不是光带渐变 */
+.bg-root .shaft {
+  position: absolute;
+  top: -25%;
+  height: 150%;
+  width: 30vw;
+  transform: rotate(16deg);
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--a1) 30%, transparent) 0 2px,
+    transparent 2px 13px
+  );
+  opacity: 0.16;
+  mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
+  animation: shaftMove 30s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.bg-root .shaft.s1 {
+  left: -4%;
+}
+.bg-root .shaft.s2 {
+  left: 44%;
+  width: 20vw;
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--a2) 40%, transparent) 0 2px,
+    transparent 2px 10px
+  );
+  animation-delay: -11s;
+  animation-duration: 38s;
+}
+.bg-root .shaft.s3 {
+  left: 76%;
+  width: 26vw;
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--a3) 45%, transparent) 0 2px,
+    transparent 2px 12px
+  );
+  animation-delay: -19s;
+  animation-duration: 34s;
+}
+
+@keyframes shaftMove {
+  from {
+    transform: rotate(16deg) translateX(-3vw);
+    opacity: 0.1;
+  }
+  to {
+    transform: rotate(16deg) translateX(5vw);
+    opacity: 0.22;
+  }
+}
+
+/* 漫画网点（比原来的点更密更明显，像印刷分色） */
+.bg-root .halftone {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at center, color-mix(in srgb, var(--ink) 40%, transparent) 1.6px, transparent 1.9px);
+  background-size: 8px 8px;
+  opacity: 0.16;
+  mask-image: radial-gradient(120% 70% at 50% 108%, #000 0%, transparent 72%);
+}
+
+/* 方眼纸格 */
+.bg-root .grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(110% 80% at 50% 0%, #000 5%, transparent 72%);
+}
+
+/* 纸纤维：极细的斜纹，代替 CRT 扫描线 */
+.bg-root .scanlines {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--ink) 4%, transparent) 0 1px,
+    transparent 1px 5px
+  );
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.bg-root .vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(125% 90% at 50% 30%, transparent 52%, color-mix(in srgb, var(--ink) 14%, transparent) 100%);
+  pointer-events: none;
+}
+
+.dust {
+  position: absolute;
+  inset: 0;
+  /* 必须显式给尺寸：canvas 是替换元素，width:auto 时会用属性宽度做布局宽度，
+     而 resize() 又把属性宽度设成 clientWidth×dpr，会形成 1.5 倍的无限放大 */
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+}
+
+/* ---------------------------- 通用零件 ---------------------------------- */
+/* 纸面板：墨线描边 + 错位硬阴影 */
+.surface,
+.glass {
+  background: var(--paper-2);
+  backdrop-filter: none;
+  border: 2px solid var(--ink);
+  box-shadow: var(--sh-2);
+}
+
+/* 左上角胶带：让面板看起来是「贴」在纸上的 */
+.tape {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: -9px;
+    width: 54px;
+    height: 18px;
+    background: color-mix(in srgb, var(--a3) 72%, #fff);
+    border: 2px solid var(--ink);
+    transform: rotate(-3.5deg);
+    z-index: 3;
+    pointer-events: none;
+  }
+}
+
+/* 切角标签：强调色小旗 */
+.cut {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    background: var(--a1);
+    border-left: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    pointer-events: none;
+  }
+}
+
+.brackets {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--a1);
+  }
+  &::before {
+    left: 0;
+    top: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  &::after {
+    right: 0;
+    bottom: 0;
+    border-left: 0;
+    border-top: 0;
+  }
+}
+
+.jp {
+  font-family: var(--font-jp);
+  letter-spacing: 2.4px;
+  font-size: 9.5px;
+  color: var(--t3);
+  text-transform: none;
+}
+
+/* 斜条纹标题底（漫画分栏底纹） */
+.stripe-head {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--a1) 22%, transparent) 0 5px,
+    transparent 5px 10px
+  );
+}
+
+.fade-in {
+  animation: fadeIn var(--dur) var(--ease) both;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pop-in {
+  animation: popIn 0.28s var(--ease-bounce) both;
+}
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px) rotate(-1deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+@keyframes floatY {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}

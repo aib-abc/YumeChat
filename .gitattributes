@@ -1,0 +1,3 @@
+runtime/** -text
+build/** -text
+docs/screenshots/** -text

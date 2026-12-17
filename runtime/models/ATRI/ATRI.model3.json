@@ -1,0 +1,255 @@
+{
+    "Version": 3,
+    "Type": 0,
+    "FileReferences": {
+        "Moc": "FileReferences_Moc_0.moc3",
+        "Textures": [
+            "FileReferences_Textures_0_0.png",
+            "FileReferences_Textures_1_0.png"
+        ],
+        "Physics": "FileReferences_Physics_0.json",
+        "PhysicsV2": {
+            "File": "FileReferences_Physics_0.json"
+        },
+        "Motions": {
+            "mytalk": [
+                {
+                    "File": "motions/mytalk0.json",
+                    "FadeInTime": 0.5,
+                    "FadeOutTime": 0.5,
+                    "Sound": "sounds/mytalk0.wav",
+                    "Text": ""
+                },
+                {
+                    "File": "motions/mytalk1.json",
+                    "FadeInTime": 0.5,
+                    "FadeOutTime": 0.5,
+                    "Sound": "sounds/mytalk1.wav",
+                    "Text": ""
+                },
+                {
+                    "File": "motions/mytalk2.json",
+                    "FadeInTime": 0.5,
+                    "FadeOutTime": 0.5,
+                    "Sound": "sounds/mytalk2.wav",
+                    "Text": ""
+                },
+                {
+                    "File": "motions/mytalk3.json",
+                    "FadeInTime": 0.5,
+                    "FadeOutTime": 0.5,
+                    "Sound": "sounds/mytalk3.wav",
+                    "Text": ""
+                },
+                {
+                    "File": "motions/mytalk4.json",
+                    "FadeInTime": 0.5,
+                    "FadeOutTime": 0.5,
+                    "Sound": "sounds/mytalk4.wav",
+                    "Text": ""
+                },
+                {
+                    "File": "motions/mytalk5.json",
+                    "FadeInTime": 0.5,
+                    "FadeOutTime": 0.5,
+                    "Sound": "sounds/mytalk5.wav",
+                    "Text": ""
+                },
+                {
+                    "File": "motions/mytalk6.json",
+                    "FadeInTime": 0.5,
+                    "FadeOutTime": 0.5,
+                    "Sound": "sounds/mytalk6.wav",
+                    "Text": ""
+                },
+                {
+                    "File": "motions/mytalk7.json",
+                    "FadeInTime": 0.5,
+                    "FadeOutTime": 0.5,
+                    "Sound": "sounds/mytalk7.wav",
+                    "Text": ""
+                },
+                {
+                    "File": "motions/mytalk8.json",
+                    "FadeInTime": 0.5,
+                    "FadeOutTime": 0.5,
+                    "Sound": "sounds/mytalk8.wav",
+                    "Text": ""
+                },
+                {
+                    "File": "motions/mytalk9.json",
+                    "FadeInTime": 0.5,
+                    "FadeOutTime": 0.5,
+                    "Sound": "sounds/mytalk9.wav",
+                    "Text": ""
+                },
+                {
+                    "File": "motions/mytalk10.json",
+                    "FadeInTime": 0.5,
+                    "FadeOutTime": 0.5,
+                    "Sound": "sounds/mytalk10.wav",
+                    "Text": ""
+                }
+            ]
+        },
+        "Expressions": [
+            {
+                "Name": "expression1.exp3",
+                "File": "FileReferences_Expressions_0_File_0.json"
+            },
+            {
+                "Name": "expression2.exp3",
+                "File": "FileReferences_Expressions_1_File_0.json"
+            },
+            {
+                "Name": "expression3.exp3",
+                "File": "FileReferences_Expressions_2_File_0.json"
+            },
+            {
+                "Name": "expression4.exp3",
+                "File": "FileReferences_Expressions_3_File_0.json"
+            },
+            {
+                "Name": "expression5.exp3",
+                "File": "FileReferences_Expressions_4_File_0.json"
+            },
+            {
+                "Name": "expression6.exp3",
+                "File": "FileReferences_Expressions_5_File_0.json"
+            },
+            {
+                "Name": "expression7.exp3",
+                "File": "FileReferences_Expressions_6_File_0.json"
+            },
+            {
+                "Name": "expression8.exp3",
+                "File": "FileReferences_Expressions_7_File_0.json"
+            },
+            {
+                "Name": "expression9.exp3",
+                "File": "FileReferences_Expressions_8_File_0.json"
+            },
+            {
+                "Name": "expression10.exp3",
+                "File": "FileReferences_Expressions_9_File_0.json"
+            },
+            {
+                "Name": "expression11.exp3",
+                "File": "FileReferences_Expressions_10_File_0.json"
+            },
+            {
+                "Name": "expression12.exp3",
+                "File": "FileReferences_Expressions_11_File_0.json"
+            },
+            {
+                "Name": "expression13.exp3",
+                "File": "FileReferences_Expressions_12_File_0.json"
+            },
+            {
+                "Name": "expression14.exp3",
+                "File": "FileReferences_Expressions_13_File_0.json"
+            },
+            {
+                "Name": "expression15.exp3",
+                "File": "FileReferences_Expressions_14_File_0.json"
+            },
+            {
+                "Name": "expression16.exp3",
+                "File": "FileReferences_Expressions_15_File_0.json"
+            }
+        ]
+    },
+    "Controllers": {
+        "ParamHit": {},
+        "ParamLoop": {},
+        "KeyTrigger": {},
+        "ParamTrigger": {},
+        "AreaTrigger": {},
+        "HandTrigger": {},
+        "EyeBlink": {
+            "MinInterval": 500,
+            "MaxInterval": 6000,
+            "Enabled": true
+        },
+        "LipSync": {
+            "Gain": 5.0,
+            "SmoothTime": 0.100968882,
+            "Items": [
+                {
+                    "Id": "ParamMouthForm",
+                    "Min": 0.0,
+                    "Max": 1.0,
+                    "Weight": 0.8022536,
+                    "BlendMode": 1,
+                    "Input": 0
+                },
+                {
+                    "Id": "ParamMouthOpenY",
+                    "Min": 0.0,
+                    "Max": 1.0,
+                    "Weight": 0.745438933,
+                    "BlendMode": 1,
+                    "Input": 0
+                }
+            ],
+            "Enabled": true
+        },
+        "MouseTracking": {
+            "SmoothTime": 0.15,
+            "Enabled": true
+        },
+        "AutoBreath": {
+            "Enabled": true
+        },
+        "ExtraMotion": {
+            "Enabled": true
+        },
+        "Accelerometer": {
+            "Enabled": true
+        },
+        "Microphone": {},
+        "Transform": {},
+        "FaceTracking": {
+            "Enabled": true
+        },
+        "HandTracking": {},
+        "ParamValue": {},
+        "PartOpacity": {},
+        "ArtmeshOpacity": {},
+        "ArtmeshColor": {},
+        "ArtmeshCulling": {
+            "DefaultMode": 0
+        },
+        "IntimacySystem": {}
+    },
+    "Groups": [
+        {
+            "Target": "Parameter",
+            "Name": "LipSync",
+            "Ids": [
+                "ParamMouthOpenY"
+            ]
+        }
+    ],
+    "HitAreas": [
+        {
+            "Name": "voice",
+            "Id": "HitArea",
+            "Motion": "voice"
+        },
+        {
+            "Name": "hair",
+            "Id": "HitArea2",
+            "Motion": "hair"
+        },
+        {
+            "Name": "face",
+            "Id": "HitArea3",
+            "Order": 1,
+            "Motion": "face"
+        }
+    ],
+    "Options": {
+        "TexFixed": true
+    }
+}

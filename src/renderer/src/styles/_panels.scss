@@ -1,0 +1,393 @@
+/* 列表项：像贴在纸上的小卡片 */
+.card-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--r-md);
+  border: 2px solid transparent;
+  cursor: pointer;
+  margin-bottom: 6px;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast);
+
+  &:hover {
+    background: var(--paper-3);
+    border-color: var(--line-2);
+  }
+  &.active {
+    background: var(--a1-dim);
+    border-color: var(--ink);
+    box-shadow: var(--sh-1);
+    transform: translate(-1px, -1px);
+    &::before {
+      opacity: 1;
+    }
+  }
+  &::before {
+    content: '';
+    position: absolute;
+    left: -2px;
+    top: 22%;
+    bottom: 22%;
+    width: 5px;
+    border-radius: 0 4px 4px 0;
+    background: var(--a1);
+    border: 2px solid var(--ink);
+    border-left: 0;
+    opacity: 0;
+    transition: opacity var(--dur);
+  }
+  .ci-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .ci-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ci-sub {
+    font-size: 11px;
+    color: var(--t3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 3px;
+  }
+  .ci-act {
+    opacity: 0;
+    display: flex;
+    gap: 2px;
+    transition: opacity var(--dur);
+  }
+  &:hover .ci-act {
+    opacity: 1;
+  }
+}
+
+/* 标签：手写贴纸感 */
+.tag {
+  font-size: 9.5px;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--a2-dim);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  white-space: nowrap;
+  letter-spacing: 0.4px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* 图标按钮：正方形墨线贴纸 */
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--t2);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--sh-1);
+  transition: all var(--dur-fast) var(--ease);
+  &:hover:not(:disabled) {
+    background: var(--a2-dim);
+    color: var(--ink);
+    transform: translate(-1px, -1px);
+    box-shadow: var(--sh-2);
+  }
+  &:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  &.on {
+    color: #fff;
+    background: var(--a1);
+  }
+  &.danger:hover {
+    color: #fff;
+    background: var(--err);
+  }
+  &.sm {
+    width: 25px;
+    height: 25px;
+    border-radius: 7px;
+  }
+}
+
+/* 面板头：墨线下边框 + 强调色小旗 */
+.panel-head {
+  flex: 0 0 auto;
+  padding: 0 14px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  color: var(--ink);
+  background: var(--paper);
+  position: relative;
+  .spacer {
+    flex: 1;
+  }
+  .hd-txt {
+    line-height: 1.15;
+    .jp {
+      display: block;
+      margin-top: 1px;
+      color: var(--a1);
+    }
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 120px;
+    height: 2px;
+    background: var(--a1);
+  }
+}
+
+.stage-panel,
+.panel {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.view-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 26px 48px;
+}
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  gap: 16px;
+}
+
+/* 模型 / 角色卡片 */
+.model-card {
+  border-radius: var(--r-md);
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur);
+  cursor: pointer;
+  position: relative;
+  box-shadow: var(--sh-1);
+  &:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: var(--sh-3);
+  }
+  &.active {
+    background: var(--a1-dim);
+    box-shadow: var(--sh-2);
+    &::after {
+      content: '';
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      width: 18px;
+      height: 18px;
+      background: var(--a1);
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      z-index: 3;
+    }
+  }
+  .thumb {
+    height: 138px;
+    background-color: var(--paper-3);
+    background-image: radial-gradient(circle at center, color-mix(in srgb, var(--ink) 22%, transparent) 1.4px, transparent 1.7px);
+    background-size: 9px 9px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 2px solid var(--ink);
+    /* 图片用绝对定位铺满，否则 height:100% 在 auto 行高里解析不了，
+       会按原图比例撑成正方形再被 overflow 裁掉下半截 */
+    img {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: calc(100% - 8px);
+      height: calc(100% - 8px);
+      object-fit: contain;
+      z-index: 1;
+    }
+    .ph {
+      color: var(--ink-faint);
+      position: relative;
+      z-index: 1;
+    }
+  }
+  .mc-body {
+    padding: 11px 13px 13px;
+  }
+  .mc-name {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mc-sub {
+    font-size: 10.5px;
+    color: var(--t3);
+    margin-top: 5px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mc-act {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 11px;
+    /* 卡片只有 228px，四个按钮必须能换行，否则最后一个会被卡片边缘切掉 */
+    .btn {
+      min-width: 0;
+    }
+  }
+  .badge-core {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    font-size: 9.5px;
+    padding: 2px 7px;
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    letter-spacing: 0.4px;
+    font-weight: 800;
+    z-index: 2;
+  }
+}
+
+/* ---------------------------- 弹层 -------------------------------------- */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+  display: grid;
+  place-items: center;
+  animation: fadeIn var(--dur-fast) ease both;
+  padding: 36px;
+}
+
+.modal {
+  width: min(820px, 100%);
+  max-height: 86vh;
+  border-radius: var(--r-lg);
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: popIn 0.26s var(--ease-bounce) both;
+  box-shadow: var(--sh-3);
+  .m-head {
+    padding: 0 16px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid var(--ink);
+    font-size: 14.5px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    background: var(--paper);
+    .spacer {
+      flex: 1;
+    }
+  }
+  .m-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px 22px;
+  }
+  .m-foot {
+    padding: 13px 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    border-top: 2px solid var(--ink);
+    background: var(--paper);
+  }
+}
+
+/* ---------------------------- 提示条 ------------------------------------ */
+.toast-wrap {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  min-width: 236px;
+  max-width: 440px;
+  border-radius: var(--r-md);
+  padding: 11px 14px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  font-weight: 600;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  animation: popIn 0.26s var(--ease-bounce) both;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--sh-2);
+  cursor: pointer;
+  &.ok .t-ico {
+    color: var(--ok);
+  }
+  &.err .t-ico {
+    color: var(--err);
+  }
+  .t-ico {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: var(--a1);
+  }
+  .t-msg {
+    user-select: text;
+    color: var(--ink);
+  }
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      说明：
+        script-src 保留 'unsafe-eval'，因为 MediaPipe 的面捕 wasm 运行时需要它；
+        connect-src 只放行 self / yuki: / blob: / data: —— 所有大模型与语音请求
+        都在主进程发出，渲染层不需要任何外网直连（少一个 API Key 外泄面）。
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' yuki: blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' yuki: blob:; style-src 'self' 'unsafe-inline' yuki:; img-src 'self' yuki: data: blob:; media-src 'self' yuki: blob: data:; connect-src 'self' yuki: blob: data:; font-src 'self' yuki: data:; worker-src 'self' blob: yuki:;"
+    />
+    <title>YumeChat</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

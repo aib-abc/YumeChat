@@ -1,0 +1,224 @@
+@mixin panels {
+  .main-area > :is(.sidebar, .center-col),
+  .right-col:not(.immersive) > .stage-panel,
+  .ag-wrap > .glass,
+  .teach-wrap > .surface,
+  .dshw-bar,
+  .modal-mask > .modal {
+    @content;
+  }
+}
+
+// 透光度只参与表面混色，文字和图标保持全不透明。沿用每套主题的纸色和墨线。
+:root[data-frost] {
+  --frost-density: calc(72% + 24% * var(--glass));
+  --frost-light: rgb(255 255 255 / 82%);
+  --frost-ink: var(--ink);
+  --frost-rim:
+    inset 0 1px 0 var(--frost-light),
+    inset 1px 0 0 color-mix(in srgb, var(--frost-light) 55%, transparent),
+    inset 0 -2px 1px color-mix(in srgb, var(--frost-ink) 8%, transparent);
+  --frost-lift: 0 8px 18px -10px color-mix(in srgb, var(--frost-ink) 38%, transparent);
+
+  &[data-theme='cyber'] {
+    --frost-light: rgb(151 239 255 / 30%);
+    --frost-ink: #03121e;
+    --frost-backing: #081a28;
+  }
+  &[data-theme='aqua'] {
+    --frost-backing: #fff;
+  }
+
+  // 大面板仅靠内外阴影塑形。尤其避免让透明主题对整窗动态背景反复采样。
+  @include panels {
+    backdrop-filter: none;
+    box-shadow: var(--frost-rim), var(--sh-2), var(--frost-lift);
+  }
+  // 用同色底衬保住深浅两种透明主题在高对比壁纸上的可读性。
+  &:is([data-theme='aqua'], [data-theme='cyber']) {
+    @include panels {
+      background-color: color-mix(in srgb, var(--frost-backing) var(--frost-density), transparent);
+    }
+  }
+
+  // 只有窄标题栏和自定义壁纸上的聊天栏需要真实模糊。保留木纹、霓虹渐变和标题底线。
+  .titlebar {
+    backdrop-filter: blur(7px) saturate(1.12);
+    box-shadow: var(--frost-rim), var(--frost-lift);
+  }
+  &:not([data-theme='yuru'], [data-theme='cyber']) .titlebar {
+    background-color: color-mix(in srgb, var(--paper-2) var(--frost-density), transparent);
+  }
+  .center-col > :is(.chat-head, .composer) {
+    background-color: color-mix(in srgb, var(--paper) var(--frost-density), transparent);
+    box-shadow: var(--frost-rim);
+  }
+  .center-col.has-custom-bg {
+    > :is(.chat-head, .composer) {
+      backdrop-filter: blur(7px) saturate(1.12);
+    }
+    // 自定义壁纸的明暗不可预知。仅给姓名、时间和操作区垫底，保留滚动区的透明度。
+    .row-name, .msg-tools {
+      width: fit-content;
+      border-radius: var(--r-sm);
+      background-color: color-mix(in srgb, var(--frost-backing, var(--paper-2)) var(--frost-density), transparent);
+      color: var(--ink-soft);
+    }
+    .row-name { padding: 2px 7px; }
+    .msg-tools button:not(:hover) { color: inherit; }
+  }
+  .center-col > .composer .box {
+    box-shadow: var(--frost-rim), var(--sh-1), var(--frost-lift);
+    &:focus-within {
+      box-shadow: var(--frost-rim), 0 0 0 3px var(--a1-dim), var(--sh-1), var(--frost-lift);
+    }
+  }
+
+  // 不给流式消息创建滤镜、遮罩或裁剪层。气泡的侧面留平，避免尾尖根部出现竖缝。
+  .msg-scroll .msg-row .bubble {
+    box-shadow:
+      inset 0 1px 0 var(--frost-light),
+      inset 0 -2px 1px color-mix(in srgb, var(--frost-ink) 7%, transparent),
+      var(--sh-1), var(--frost-lift);
+  }
+  &[data-theme='cyber'] {
+    .msg-scroll .msg-row .bubble {
+      box-shadow: var(--frost-rim), var(--frost-lift);
+      strong { background: linear-gradient(transparent 62%, var(--a1-dim) 62%); }
+    }
+    .center-col.has-custom-bg {
+      > :is(.chat-head, .composer), .msg-row .bubble {
+        background-color: color-mix(in srgb, var(--frost-backing) var(--frost-density), transparent);
+      }
+      .msg-row.me .bubble {
+        background-color: color-mix(in srgb, #3c0a32 var(--frost-density), transparent);
+      }
+    }
+  }
+}
+
+// 排版、尾尖和键盘操作独立于材质开关。
+[data-theme='yuru'] { --bubble-tail: #fffdf6; }
+[data-theme='letter'] { --bubble-tail: #f3e6c4; }
+.msg-scroll .msg-row {
+  .bubble-wrap { max-width: min(76%, 100% - 52px); }
+  .row-name, .msg-tools {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .row-name, .msg-err, .bubble {
+    min-width: 0;
+    max-width: 100%;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .bubble {
+    width: fit-content;
+    pre {
+      max-width: 100%;
+      overflow-wrap: normal;
+      white-space: pre;
+      overscroll-behavior-x: contain;
+      tab-size: 4;
+    }
+  }
+  .bubble.card { border-left: 7px solid var(--a1); }
+  &.no-avatar {
+    .bubble-wrap { max-width: 86%; }
+    .bubble.anime::before, .bubble.anime::after { display: none; }
+  }
+
+  // 外三角继承气泡实际边线，内三角多压入纸面 1px。双方尾尖镜像定位。
+  .bubble.anime::before, .bubble.anime::after {
+    background: none;
+    opacity: 1;
+    right: auto;
+    border-color: transparent;
+  }
+  .bubble.anime::before {
+    left: -12px;
+    top: 10px;
+    border-width: 10px 12px 10px 0;
+    border-right-color: inherit;
+  }
+  .bubble.anime::after {
+    left: -9px;
+    top: 12px;
+    border-width: 8px 10px 8px 0;
+    border-right-color: var(--bubble-tail, var(--s3));
+  }
+  &.me .bubble.anime::before {
+    left: auto;
+    right: -12px;
+    border-width: 10px 0 10px 12px;
+    border-left-color: inherit;
+  }
+  &.me .bubble.anime::after {
+    left: auto;
+    right: -9px;
+    border-width: 8px 0 8px 10px;
+    border-left-color: var(--a1-dim);
+  }
+
+  &:focus-within .msg-tools {
+    opacity: 1;
+    transform: none;
+  }
+  :is(.msg-tools button, .bubble a, .bubble pre):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 5px var(--a1-dim);
+  }
+  @media (hover: none) {
+    .msg-tools { opacity: 1; transform: none; }
+  }
+}
+
+// 经典五色保留原网点与墨线。以静态色散和窄内高光模拟磨边，壁纸仍由用户控制。
+:root[data-frost]:is([data-theme=neon],[data-theme=sakura],[data-theme=mint],[data-theme=violet],[data-theme=ember]) {
+  --frost-blush: color-mix(in srgb, var(--a1) 18%, transparent);
+  --frost-iris: color-mix(in srgb, var(--a2) 13%, transparent);
+  --frost-edged:
+    inset 0 1px 0 #fff,
+    inset 0 3px 3px #fff8,
+    inset 0 -2px 0 #fff9,
+    inset 0 -4px 9px #4226550b;
+  .main-area > .sidebar {
+    background-image: radial-gradient(ellipse 115% 52% at 0 0, var(--frost-blush), transparent),
+      radial-gradient(ellipse 135% 30% at 84% 110%, var(--frost-iris), transparent);
+    box-shadow: var(--frost-edged), var(--sh-2), var(--frost-lift);
+  }
+  .center-col:not(.has-custom-bg) > .msg-scroll {
+    background-image:
+      radial-gradient(ellipse 78% 50% at 95% 0, var(--frost-blush), transparent),
+      radial-gradient(ellipse 80% 58% at 0 105%, var(--frost-iris), transparent),
+      radial-gradient(circle, color-mix(in srgb,var(--ink) 10%,transparent) .9px, transparent 1px);
+    background-size: auto, auto, 16px 16px;
+    box-shadow: inset 0 9px 22px -15px #4e304c38, inset 0 -10px 22px -19px #38244832;
+  }
+  .center-col > :is(.chat-head, .composer), .titlebar {
+    background-image:
+      linear-gradient(119deg, #fff8 0%, #fff2 42%, transparent 42.1%, #fff4 65%, #fff1),
+      linear-gradient(106deg,var(--frost-iris), transparent 38%, var(--frost-blush));
+    box-shadow: var(--frost-edged);
+  }
+  .msg-scroll .bubble .action-text { color: color-mix(in srgb, var(--a1) 52%, var(--ink)); }
+  .msg-scroll .row-name { color: color-mix(in srgb, var(--ink-soft) 85%, var(--paper)); }
+  .msg-scroll .msg-row:not(.me) .bubble {
+    background-image: linear-gradient(138deg, transparent 23%, color-mix(in srgb,var(--a2) 6%,transparent));
+  }
+  .msg-scroll .msg-row.me .bubble {
+    background-image: linear-gradient(43deg, #ffffff68, transparent 65%);
+  }
+}
+:root[data-paused] .bg-root, :root[data-paused] .bg-root * {
+  &, &::before, &::after { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell, .bg-root, .detached-header {
+    &, *, *::before, *::after, &::before, &::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

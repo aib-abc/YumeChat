@@ -1,0 +1,76 @@
+.scene-library { position: relative; flex: 1; min-height: 0; min-width: 0; width: 100%; height: 100%; overflow: hidden; background: #dce8e1; color: #284d40; isolation: isolate; }
+.scene-library:fullscreen { width: 100vw; height: 100vh; }
+.scene-viewport, .scene-webview { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; border: 0; background: #dce8e1; }
+.scene-webview.is-paused { visibility: hidden; pointer-events: none; }
+.scene-quality { max-width: 116px; padding: 7px 3px; color: inherit; border: 1px solid #43664824; border-radius: 7px; font: inherit; font-size: 11px; background: #f0f5ec; cursor: pointer; }
+.scene-quality:focus-visible { outline: 2px solid #568b64; outline-offset: 2px; }
+/* Bottom-edge scene controls stay separate from the app's top-edge navigation. */
+.scene-topzone { position: absolute; z-index: 12; bottom: 0; left: 0; right: 0; height: 70px; pointer-events: none; }
+/* The 18px sensor never moves or disappears. Only the controls become interactive;
+   an invisible 70px overlay must not steal clicks from the embedded HTML page. */
+.scene-library button.scene-edge-hint { position: absolute; bottom: 0; left: 0; right: 0; width: 100%; height: 18px; padding: 0; border: 0; border-radius: 0; background: transparent; pointer-events: auto; transition: opacity .14s; }
+.scene-edge-hint::after { content: ''; position: absolute; bottom: 4px; left: calc(50% - 24px); width: 48px; height: 3px; border-radius: 4px; background: #365b4660; }
+.scene-toolbar { display: flex; align-items: center; gap: 12px; position: absolute; bottom: 8px; left: 12px; right: 12px; min-height: 46px; padding: 6px 10px; border: 1px solid #ffffffb0; border-radius: 14px; background: #f5faf3ed; box-shadow: 0 6px 30px #1939281c; opacity: 0; visibility: hidden; transform: translateY(8px); pointer-events: none; transition: opacity .14s, transform .14s, visibility 0s .14s; }
+.scene-topzone.is-open .scene-toolbar { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+.scene-topzone.is-open .scene-edge-hint { opacity: 0; }
+.scene-library button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid transparent; border-radius: 8px; padding: 8px 11px; color: inherit; font: inherit; font-size: 12px; cursor: pointer; background: #f0f5ec; transition: background .15s, color .15s; }
+.scene-library button:hover { background: #e0ebdb; }
+.scene-library button:disabled { opacity: .45; cursor: default; }
+.scene-library button:focus-visible, .scene-library input:focus-visible { outline: 2px solid #568b64; outline-offset: 2px; }
+.scene-library .scene-primary { background: #426c4e; color: #fff; }
+.scene-library .scene-primary:hover { background: #355c40; }
+.scene-library .scene-tool { padding: 8px; background: transparent; flex: 0 0 auto; }
+.scene-library .scene-tool:hover, .scene-library .scene-tool.selected { background: #416d4b12; }
+.scene-toolbar-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; opacity: .75; }
+.scene-toolbar-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.scene-toolbar-divider { width: 1px; height: 18px; background: #43664824; margin: 0 6px; }
+.scene-shelf { position: absolute; z-index: 10; top: 14px; bottom: 72px; left: 14px; display: flex; flex-direction: column; width: min(366px, calc(100% - 28px)); padding: 23px 20px 15px; border-radius: 20px; background: #f8faf4f7; border: 1px solid #fff; box-shadow: 0 14px 50px #1b3a2b26; }
+.scene-shelf-heading { display: flex; justify-content: space-between; align-items: center; }
+.scene-shelf-heading small { font-size: 9px; letter-spacing: 2px; color: #8a9a7e; }
+.scene-library h2 { font-family: inherit; font-size: 20px; letter-spacing: .3px; font-weight: 600; margin: 6px 0 0; }
+.scene-shelf-heading h2 span { color: #829577; font-size: 13px; margin-left: 5px; }
+.scene-import-actions { display: flex; gap: 8px; margin: 22px 0 15px; }
+.scene-import-actions > button { flex: 1; }
+.scene-search { display: flex; align-items: center; gap: 8px; border: 1px solid #627a5625; background: #fff9; border-radius: 9px; padding: 0 10px; }
+.scene-library input { min-width: 0; width: 100%; border: 1px solid #627a5630; border-radius: 8px; background: #fff; padding: 10px; color: #284d40; font: inherit; font-size: 13px; }
+.scene-search input { background: transparent; border: 0; padding: 10px 0; outline: none; }
+.scene-cards { flex: 1; min-height: 0; overflow-y: auto; margin: 15px -5px 0; padding: 0 5px; }
+.scene-card { position: relative; border: 1px solid #4b6b461a; border-radius: 12px; margin-bottom: 10px; background: #ffffffc0; overflow: hidden; }
+.scene-card.active { border-color: #73915f99; background: #f0f6e9; }
+.scene-library .scene-card-main { align-items: flex-start; justify-content: flex-start; gap: 12px; padding: 13px; text-align: left; width: 100%; background: none; }
+.scene-library .scene-card-main:hover { background: #547c4808; }
+.scene-card-art { position: relative; display: grid; place-items: center; flex: 0 0 51px; height: 57px; border-radius: 9px; background: linear-gradient(135deg, #d0e4c5, #e7e8d2); color: #54784a; }
+.scene-card-art i { position: absolute; bottom: 2px; right: 5px; font-style: normal; font-size: 9px; opacity: .55; }
+.scene-card:nth-child(3n + 2) .scene-card-art { background: linear-gradient(135deg, #cee3e2, #dde9d1); }
+.scene-card:nth-child(3n + 3) .scene-card-art { background: linear-gradient(135deg, #e9ddc7, #e3e8d2); }
+.scene-card-text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 6px; padding-top: 1px; }
+.scene-card-text strong { font-size: 13px; font-weight: 600; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
+.scene-card-text small { font-size: 10px; color: #7b8c71; }
+.scene-card-text > span { font-size: 10px; color: #95a08d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 49px; }
+.scene-card-actions { display: flex; position: absolute; bottom: 7px; right: 6px; }
+.scene-library .scene-card-actions button { padding: 5px; }
+.scene-shelf-foot { margin: 12px 0 0; padding-top: 11px; border-top: 1px solid #657d5220; color: #89927e; font-size: 10px; line-height: 1.8; }
+.scene-list-empty { text-align: center; font-size: 12px; margin-top: 30px; opacity: .6; }
+.scene-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 13px; background: radial-gradient(ellipse at 70% 35%, #edf2d7, transparent 65%), linear-gradient(120deg, #d5e5de, #e5eade); }
+.scene-empty-mark { padding: 26px; border: 1px solid #ffffffb0; border-radius: 50%; background: #ffffff40; color: #688269; }
+.scene-empty h2 { font-size: 22px; font-weight: 500; }
+.scene-empty p { margin: 0 0 7px; font-size: 12px; color: #748575; }
+.scene-loading { position: absolute; z-index: 4; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 11px 17px; border-radius: 30px; background: #f8faf3e8; font-size: 12px; box-shadow: 0 3px 16px #31543916; pointer-events: none; }
+.scene-loading > span { width: 13px; height: 13px; border: 2px solid #73916b33; border-top-color: #73916b; border-radius: 50%; animation: scene-spin .9s linear infinite; }
+.scene-recovery { position: absolute; z-index: 15; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; max-width: calc(100% - 32px); padding: 13px 15px; border-radius: 12px; background: #fff9ed; box-shadow: 0 5px 30px #31422b22; font-size: 12px; }
+.scene-recovery > span { min-width: 140px; line-height: 1.6; }
+.scene-recovery > button { flex-shrink: 0; }
+.scene-modal-shade { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: #173d3148; }
+.scene-dialog { width: min(420px, calc(100% - 30px)); border-radius: 19px; padding: 25px; background: #f9fbf5; box-shadow: 0 25px 80px #162e3b30; }
+.scene-dialog-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.scene-dialog-title h2 { font-size: 19px; margin: 0; }
+.scene-dialog label { display: flex; flex-direction: column; gap: 8px; font-size: 12px; margin: 15px 0; }
+.scene-dialog p { color: #84917e; font-size: 11px; }
+.scene-dialog > button { margin-top: 10px; width: 100%; }
+.scene-feedback { position: absolute; z-index: 40; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; max-width: calc(100% - 40px); padding: 12px 18px; border-radius: 10px; background: #f9fdf3; color: #395d3b; box-shadow: 0 5px 30px #263d2620; font-size: 12px; }
+.scene-feedback.error { background: #fff1ed; color: #9a5540; }
+.scene-feedback span { overflow-wrap: anywhere; }
+.scene-feedback button { padding: 3px; }
+@keyframes scene-spin { to { transform: rotate(360deg); } }
+@media (max-width: 800px) { .scene-toolbar { gap: 5px; left: 6px; right: 6px; padding: 5px; } .scene-toolbar-title { display: none; } .scene-toolbar .scene-tool { padding: 7px; } .scene-toolbar-divider { margin: 0 2px; } }
+@media (prefers-reduced-motion: reduce) { .scene-library *, .scene-library *::before { animation: none !important; transition: none !important; } }

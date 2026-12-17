@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>看图拆题｜两道题自己动手试</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#112a3c;font:17px/1.6 "Microsoft YaHei","PingFang SC",sans-serif}main{max-width:1170px;margin:auto;padding:20px}h1{font-size:clamp(25px,4vw,40px);line-height:1.3;margin:4px 0 10px}h2{font-size:23px;line-height:1.45;margin:0 0 8px}strong{color:#007f72}p{margin:8px 0}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}article{background:white;padding:clamp(14px,3vw,32px);border:1px solid #dbe5e4;border-radius:23px;margin:20px 0}section{display:grid;grid-template-columns:1fr 1fr;gap:18px}label{display:block;font-weight:700}input{width:100%;accent-color:#007f72;height:26px;margin:0}button{border:1px solid #cfdfde;background:#f1f7f5;color:#123e40;font:inherit;font-size:16px;font-weight:bold;padding:8px 14px;border-radius:12px;cursor:pointer;margin:4px 3px}button:hover,button:focus-visible{background:#cef4e6;outline:2px solid #007f72}button.go{background:#1168af;color:white}canvas{display:block;width:100%;height:auto;margin:auto}output{font-weight:bold}aside{background:#e4f6ef;border-radius:14px;padding:14px 19px;margin:12px 0}article+article aside{background:#e7f2ff}article+article input{accent-color:#1764b4}small{color:#526979}nav{display:flex;gap:5px;flex-wrap:wrap}details{margin-top:15px}summary{cursor:pointer;font-weight:700}a{color:#1764b4} @media(max-width:760px){section{grid-template-columns:1fr;gap:5px}body{font-size:16px}main{padding:12px}button{font-size:15px;padding:7px 9px}}
+</style>
+<main>
+<header><h1>看图拆题 · 动手实验室</h1><nav><a href="#math">数学</a>　<a href="#physics">物理</a></nav></header>
+<small>可以反复拖动。图中小数为近似值，判断按未舍入的值计算。</small>
+<article id="math"><h2>01　“存在一个 x”要怎么找？</h2>
+<p>先固定目标 <strong>s = ln a</strong>，再移动绿色窗口。能把橙色点盖住一次，就算成功。下方两幅图始终表示同一对数。</p>
+<section><div><label>① 设定目标　<output id="sv"></output><input id="target" type="range" min="-2" max="5" value="3" step=".01"></label></div>
+<div><label>② 移动窗口　<output id="xv"></output><input id="left" type="range" min="-1" max="2" value="-1" step=".01"></label></div></section>
+<section><canvas id="windowPlot" width="1040" height="570" aria-label="滑动区间及覆盖范围"></canvas><canvas id="curve" width="1040" height="570" aria-label="直线与指数曲线的高度比较"></canvas></section>
+<nav><button onclick="place()">帮我找一个 x</button><button onclick="example(3,-1)">失败一次：s = 3</button><button onclick="example(4,2)">刚好盖到 4</button><button onclick="example(4.1,2)">试试 4.1</button></nav>
+<aside id="result" aria-live="polite"></aside>
+<details><summary>为什么两张图一定给出相同判断？</summary>
+<p>令 u = ln a − x = s − x。右图绿色直线的高度是 1 + (e² − 1)u/2，橙色曲线的高度是 e<sup>u</sup>。两者之差的导数是 (e² − 1)/2 − e<sup>u</sup>，从正变负且只有一个零点。因此高度差先增后减，又在 u = 0、2 时等于零，满足条件的恰好是 0 ≤ u ≤ 2。</p>
+<p>代回去就是 x ≤ s ≤ x + 2。左图把所有窗口并起来，得到 −1 ≤ s ≤ 4。换回 a，答案是 <strong>D：[1/e, e⁴]</strong>。</p></details>
+</article>
+<article id="physics"><h2>02　滑块停下来，为什么还在板上滑？</h2>
+<p>先按慢放。蓝色 B 从左出发，橙色 A 从右出发。两块内侧的边缘代表它们的位置。紫色木板也能移动。</p>
+<nav><button id="play" class="go">慢放 20 倍</button><button onclick="seek(0)">回起点</button><button onclick="seek(.4)">0.4 秒｜B 同速</button><button onclick="seek(.6)">0.6 秒｜A 掉头</button><button onclick="seek(.65)">0.65 秒｜看方向</button><button onclick="seek(.7)">0.7 秒｜相遇</button></nav>
+<label>经过时间　<output id="tv"></output><input id="time" type="range" min="0" max="0.7" step="0.001" value="0"></label>
+<section><canvas id="motion" width="1040" height="570" aria-label="滑块与木板实时动画"></canvas><canvas id="vplot" width="1040" height="570" aria-label="速度与时间图"></canvas></section>
+<aside id="readout"></aside>
+<details><summary>自己验算：两段分别靠近多少？</summary>
+<p>第一段，B 每秒速度减 5，A 每秒速度加 5，木板每秒速度加 2.5。令 3 − 5t = 2.5t，得 0.4 秒，木板<strong>向右 1 m/s</strong>。第二段，B 和板一起向右减速，所需静摩擦力 25/3 N，小于上限 25 N，可以保持同速。令 1 − 5τ/3 = −1 + 5τ，得第二段用时 0.3 秒。</p>
+<p>靠近速度 = 左边 B 的速度 − 右边 A 的速度，依次为 6、2、0 米每秒。第一段靠近 (6 + 2) ÷ 2 × 0.4 = 1.6 米，第二段靠近 (2 + 0) ÷ 2 × 0.3 = 0.3 米。初始距离 <strong>1.9 米</strong>。</p></details>
+</article>
+</main>
+<script>
+const el=id=>document.getElementById(id),ink='#112a3c',sea='#007f72',orange='#c04d1a',blue='#1764b4',purple='#7452ac',gray='#cddade',fog='#526979';
+const num=value=>(Math.abs(value)<.00001?0:value).toFixed(2);
+function init(name){const pen=el(name).getContext('2d');pen.setTransform(2,0,0,2,0,0);pen.clearRect(0,0,520,285);pen.lineCap='round';return pen}
+function line(pen,left,top,right,bottom,color,width=2){pen.strokeStyle=color;pen.lineWidth=width;pen.beginPath();pen.moveTo(left,top);pen.lineTo(right,bottom);pen.stroke()}
+function dot(pen,left,top,color,radius=6){pen.fillStyle=color;pen.beginPath();pen.arc(left,top,radius,0,Math.PI*2);pen.fill()}
+function label(pen,left,top,value,color=ink,size=17){pen.fillStyle=color;pen.textAlign='center';pen.textBaseline='middle';pen.font='bold '+size+'px "Microsoft YaHei",sans-serif';pen.fillText(value,left,top)}
+function example(target,left){el('target').value=target;el('left').value=left;updateMath()}
+function place(){example(+el('target').value,Math.max(-1,Math.min(2,+el('target').value)))}
+function updateMath(){
+ const target=+el('target').value,left=+el('left').value,delta=target-left,possible=target>=-1&&target<=4,inside=delta>=-1e-8&&delta<=2.00000001;
+ el('sv').textContent='s = '+num(target);el('xv').textContent='x = '+num(left);
+ const win=init('windowPlot'),pos=value=>42+62* (value+2);
+ label(win,260,27,'这一次：['+num(left)+', '+num(left+2)+']',sea,20);
+ for (const row of [96,214]){line(win,29,row,493,row,gray,3);for(let tick=-2;tick<=5;tick++){label(win,pos(tick),row+27,tick,fog);dot(win,pos(tick),row,gray,4)}}
+ line(win,pos(left),96,pos(left+2),96,sea,13);dot(win,pos(target),96,orange,8);label(win,pos(target),67,'s',orange);
+ label(win,260,173,'所有窗口加在一起： [−1, 4]',blue,19);line(win,pos(-1),214,pos(4),214,blue,12);dot(win,pos(target),214,orange,8);
+ const curve=init('curve'),coeff=Math.expm1(2)/2,linear=value=>1+coeff*value,low=Math.min(-.52,delta-.12),high=Math.max(2.4,delta+.1),minY=Math.min(-1,linear(low)),maxY=Math.exp(high)*1.06;
+ const hori=value=>48+(value-low)*438/(high-low),vert=value=>231-175*(value-minY)/(maxY-minY);
+ label(curve,118,22,'绿色：直线',sea);label(curve,355,22,'橙色：指数曲线',orange);
+ line(curve,34,vert(0),497,vert(0),gray);line(curve,hori(0),43,hori(0),237,gray);
+ for (const tick of [0,2]){label(curve,hori(tick),249,tick);dot(curve,hori(tick),vert(Math.exp(tick)),ink)}
+ line(curve,hori(low),vert(linear(low)),hori(high),vert(linear(high)),sea,3);
+ for(let index=0;index<190;index++){const first=low+index*(high-low)/190,second=first+(high-low)/190;line(curve,hori(first),vert(Math.exp(first)),hori(second),vert(Math.exp(second)),orange,3)}
+ line(curve,hori(delta),45,hori(delta),235,ink,1);dot(curve,hori(delta),vert(linear(delta)),sea);dot(curve,hori(delta),vert(Math.exp(delta)),orange,4);
+ label(curve,260,274,'u = '+num(delta)+'　　两边高度：'+num(linear(delta))+' 和 '+num(Math.exp(delta)),ink,16);
+ el('result').textContent=(inside?'这次盖住了！绿色不低于橙色，所以这个 x 可以。':possible?'这次没盖到，但下面的蓝线能盖到。换个 x 再试，不要急着排除。':'蓝线也够不到这个点。不管 x 怎样选都不行。')+'　当前 a ≈ '+num(Math.exp(target))+'。'
+}
+el('target').oninput=el('left').oninput=updateMath;updateMath();
+const speeds=time=>{const before=Math.min(.4,time),later=Math.max(time-.4,0);return [3-5*before-5*later/3,-3+5*time,2.5*before-5*later/3]};
+function physics(){
+ const time=+el('time').value,before=Math.min(.4,time),later=Math.max(time-.4,0),board=1.25*before*before+later-5*later*later/6,posB=3*before-2.5*before*before+later-5*later*later/6,posA=1.9-3*time+2.5*time*time,[velB,velA,velP]=speeds(time);
+ el('tv').textContent=time.toFixed(3)+' 秒';
+ const stage=init('motion'),map=value=>80+150*value;
+ label(stage,260,28,'此刻两块之间还剩 '+(Math.max(0,posA-posB)*100).toFixed(2)+' 厘米',ink,20);
+ stage.fillStyle=purple;stage.fillRect(map(board)-56,142,386,29);line(stage,12,177,505,177,ink);
+ for(let tick=0;tick<19;tick++)line(stage,map(board+tick/10),144,map(board+tick/10),152,'#e4d9f9',1);
+ for(const [name,spot,color,width,velocity] of [['B',map(posB)-28,blue,56,velB],['A',map(posA)+22,orange,44,velA]]){
+ stage.fillStyle=color;stage.fillRect(spot-width/2,98,width,44);label(stage,spot,121,name,'white',20);
+ const level=name=='B'?62:83;
+ line(stage,spot,level,spot+velocity*31,level,color,4);
+ if(Math.abs(velocity)>.01){for(const turn of [-6,6])line(stage,spot+velocity*31,level,spot+velocity*31-8*Math.sign(velocity),level+turn,color,3)}else dot(stage,spot,level,color)}
+ label(stage,260,208,'A 对地：'+num(velA)+'　　木板：'+num(velP)+' m/s',ink,18);
+ label(stage,260,251,'A 相对板：'+num(velA-velP)+' m/s',orange,20);
+ const plot=init('vplot'),hor=value=>49+610*value,ver=value=>146-31*value;
+ label(plot,95,17,'B 乙块',blue);label(plot,252,17,'A 甲块',orange);label(plot,408,17,'P 木板',purple);
+ for(let tick=-3;tick<=3;tick++){line(plot,49,ver(tick),492,ver(tick),tick?gray:fog,1);label(plot,23,ver(tick),tick,fog,14)}
+ for(const tick of [0,.2,.4,.6,.7]){line(plot,hor(tick),48,hor(tick),245,gray,1);label(plot,hor(tick),260,tick+'s',fog,15)}
+ for(const [pos,color,width] of [[2,purple,8],[0,blue,3],[1,orange,3]]){
+ for(const [start,end] of [[0,.4],[.4,.7]])line(plot,hor(start),ver(speeds(start)[pos]),hor(end),ver(speeds(end)[pos]),color,width);
+ dot(plot,hor(time),ver(speeds(time)[pos]),color,6)}
+ line(plot,hor(time),37,hor(time),245,ink,1.6);
+ el('readout').textContent=time<.4?'B 比板快，正向右滑；A 相对木板向左滑。蓝线下降，紫线上升。':time<.6?'B 和板已经同速，一起向右减速。A 仍在向左运动。':time===.6?'A 对地的速度为零，但它脚下的板还在向右跑。相对木板，A 仍在向左。':time<.7?'两者都向右，但木板比 A 快，所以 A 相对木板向左。':'两块刚好相遇，三者速度都是向右 0.5 米每秒。相对静止，不代表对地静止。'
+}
+let timer=0;
+function seek(time){cancelAnimationFrame(timer);timer=0;el('time').value=time;physics();el('play').textContent='慢放 20 倍'}
+el('time').oninput=()=>seek(el('time').value);
+el('play').onclick=()=>{if(timer){seek(el('time').value);return}
+ let start=+el('time').value;if(start>=.7)start=0;
+ const origin=performance.now();el('play').textContent='暂停';
+ function play(now){const current=start+(now-origin)/20000;if(current>=.7){seek(.7);return}el('time').value=current;physics();timer=requestAnimationFrame(play)}
+ timer=requestAnimationFrame(play)};
+physics()
+</script></html>

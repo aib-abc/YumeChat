@@ -1,0 +1,219 @@
+/* ===========================================================================
+   桌面挂件窗口：必须**完全透明**。
+   pet.tsx 也引用了全局样式，而 _base.scss 里的 `body { background: var(--bg-1) }`
+   会在 pet.html 的内联透明声明之后生效 —— 结果就是独立小窗出现一块土黄色底。
+   这里用更高优先级的选择器压回去。
+   =========================================================================== */
+html.pet-doc,
+html.pet-doc body,
+body.pet-doc {
+  background: transparent !important;
+  background-image: none !important;
+  overflow: hidden;
+}
+
+#pet-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.pet-stage {
+  position: absolute;
+  inset: 0;
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.pet-toolbar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  box-shadow: var(--sh-2);
+  opacity: 0;
+  transform: translateY(8px) scale(0.95);
+  transition: all var(--dur) var(--ease-bounce);
+  pointer-events: none;
+  z-index: 10;
+  &.show {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .tb-sep {
+    width: 2px;
+    height: 20px;
+    background: var(--line-2);
+    margin: 0 3px;
+  }
+  button {
+    width: 30px;
+    height: 30px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--t2);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: all var(--dur-fast) var(--ease);
+    &:hover {
+      background: var(--a2-dim);
+      border-color: var(--ink);
+      color: var(--ink);
+      box-shadow: var(--sh-1);
+    }
+    &.quit:hover {
+      background: var(--err);
+      color: #fff;
+    }
+  }
+}
+
+/* 主舞台和桌面窗口的台词。尾尖与纸面共用底色，透明窗口可直接穿透。 */
+.l2d-caption {
+  --caption-paper: color-mix(in srgb, var(--paper-2) 78%, var(--bg-1));
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(300px, 100% - 26px);
+  padding: 10px 14px 11px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1), var(--sh-soft);
+  background: var(--caption-paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+  animation: popIn .2s var(--ease-out) both;
+
+  b {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: color-mix(in srgb, var(--ink) 65%, var(--a1));
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .04em;
+  }
+  span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    max-height: min(8.4em, 45vh);
+    overflow: hidden;
+    white-space: pre-wrap;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    background: var(--caption-paper);
+    border-bottom: 2px solid var(--ink);
+    border-right: 2px solid var(--ink);
+  }
+  &[data-position='top']::after { bottom: -7px; left: calc(50% - 6px); transform: rotate(45deg); }
+  &[data-position='bottom']::after { top: -7px; left: calc(50% - 6px); transform: rotate(225deg); }
+  &[data-position='left']::after { right: -7px; top: calc(50% - 6px); transform: rotate(-45deg); }
+  &[data-position='right']::after { left: -7px; top: calc(50% - 6px); transform: rotate(135deg); }
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+/* 挂件未加载模型时的可见占位，避免出现「看不见又关不掉」的透明窗 */
+.pet-fallback {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 15px;
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  box-shadow: var(--sh-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 20;
+  .pf-txt {
+    line-height: 1.6;
+    b {
+      color: var(--err);
+    }
+    div {
+      color: var(--t3);
+      font-size: 11px;
+    }
+  }
+}
+
+.pet-escape {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: var(--sh-2);
+  z-index: 20;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: all var(--dur) var(--ease);
+  pointer-events: none;
+  &.show {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  button {
+    height: 24px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    border: 2px solid var(--ink);
+    background: var(--err);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 5px;
+    padding: 0 5px;
+  }
+}

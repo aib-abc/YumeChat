@@ -1,0 +1,844 @@
+/* ===========================================================================
+   悬浮输入框 / 记事本 / 截图覆盖层 / 贴图窗
+   和主界面同一套「纸与墨」语言：墨线描边 + 错位硬阴影 + 圆角贴纸
+   =========================================================================== */
+html.input-doc,
+html.input-doc body,
+body.input-doc {
+  background: transparent !important;
+  overflow: hidden;
+}
+
+.fl-root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: var(--r-lg);
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+  box-shadow: var(--sh-2);
+  overflow: hidden;
+  color: var(--ink);
+  transition: opacity var(--dur);
+}
+
+/* 四种外观 */
+.fl-root.style-glass {
+  background: color-mix(in srgb, var(--paper-2) 62%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.fl-root.style-ink {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  .fl-title,
+  .fl-grip {
+    color: var(--paper);
+  }
+  .fl-input textarea {
+    color: var(--paper);
+    &::placeholder {
+      color: color-mix(in srgb, var(--paper) 55%, transparent);
+    }
+  }
+  .fl-btn {
+    border-color: var(--paper);
+    color: var(--paper);
+    background: color-mix(in srgb, var(--paper) 12%, transparent);
+    box-shadow: 2px 2px 0 color-mix(in srgb, var(--paper) 45%, transparent);
+  }
+  .fl-drawer,
+  .fl-input,
+  .fl-note-wrap {
+    border-color: color-mix(in srgb, var(--paper) 35%, transparent);
+  }
+  .fl-clip {
+    border-color: color-mix(in srgb, var(--paper) 35%, transparent);
+    background: color-mix(in srgb, var(--paper) 8%, transparent);
+  }
+  .fl-clip-text,
+  .fl-note,
+  .fl-note-html,
+  .fl-clip-sub,
+  .fl-dim {
+    color: var(--paper);
+  }
+  .fl-ai {
+    border-color: color-mix(in srgb, var(--paper) 35%, transparent);
+    background: color-mix(in srgb, var(--paper) 6%, transparent);
+  }
+  .fl-ai-msg.ai {
+    background: color-mix(in srgb, var(--paper) 14%, transparent);
+    color: var(--paper);
+  }
+  .fl-ai-msg.user {
+    background: var(--a1);
+    color: #fff;
+  }
+}
+.fl-root.style-sakura {
+  background: linear-gradient(var(--paper-2), var(--a1-dim));
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle at center, color-mix(in srgb, var(--a1) 45%, transparent) 1.4px, transparent 1.7px);
+    background-size: 9px 9px;
+    opacity: 0.25;
+  }
+}
+
+/* ---------------------------- 标题栏 ---------------------------- */
+.fl-head {
+  flex: 0 0 auto;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 0 8px;
+  border-bottom: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  -webkit-app-region: drag;
+  position: relative;
+  z-index: 2;
+  button,
+  input,
+  select {
+    -webkit-app-region: no-drag;
+  }
+  .fl-grip {
+    opacity: 0.5;
+    display: grid;
+    place-items: center;
+  }
+  .fl-title {
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+  .fl-spacer {
+    flex: 1;
+  }
+}
+
+.fl-btn {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  transition: transform var(--dur-fast), background var(--dur-fast);
+  &:hover {
+    background: var(--a2-dim);
+    transform: translate(-1px, -1px);
+    box-shadow: 2.5px 2.5px 0 var(--ink);
+  }
+  &:active {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+  &.on {
+    background: var(--a1);
+    color: #fff;
+  }
+  &.danger:hover {
+    background: var(--err);
+    color: #fff;
+  }
+  &.sm {
+    width: 21px;
+    height: 21px;
+    border-radius: 6px;
+  }
+}
+
+/* ---------------------------- 输入区 ---------------------------- */
+.fl-input {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  padding: 8px 8px 8px 11px;
+  textarea {
+    flex: 1;
+    min-height: 34px;
+    max-height: 100%;
+    resize: none;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1.65;
+    padding: 4px 0;
+    user-select: text;
+    &::placeholder {
+      color: var(--t3);
+    }
+  }
+  /* 文字从顶部开始写，发送按钮始终贴右下角 */
+  .fl-send {
+    align-self: flex-end;
+  }
+}
+
+.fl-send {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  border: 2px solid var(--ink);
+  background: var(--a1);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: var(--sh-1);
+  &:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--sh-2);
+  }
+  &:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.45;
+    box-shadow: none;
+  }
+}
+
+/* ---------------------------- 抽屉 ---------------------------- */
+.fl-drawer {
+  flex: 0 0 auto;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding: 10px 11px;
+  border-bottom: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fadeIn var(--dur-fast) var(--ease) both;
+  position: relative;
+  z-index: 1;
+  input[type='text'],
+  textarea,
+  select {
+    padding: 6px 9px;
+    font-size: 11.5px;
+  }
+  .field {
+    margin-bottom: 0;
+  }
+  .f-label {
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+  .switch-row {
+    padding: 6px 0;
+  }
+  .sr-title {
+    font-size: 11.5px;
+  }
+  .sr-desc {
+    font-size: 10.5px;
+  }
+  .range-row .rr-val {
+    font-size: 10.5px;
+    min-width: 46px;
+  }
+}
+
+/* 抽屉打开时：抽屉吃掉多余高度，输入区保持紧凑，不要留一大片空白 */
+.fl-root.has-drawer {
+  .fl-drawer {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .fl-input {
+    flex: 0 0 auto;
+    height: 88px;
+  }
+}
+
+.fl-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  input,
+  textarea,
+  select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.fl-chips {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+  .chip {
+    height: 22px;
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+}
+
+.fl-dim {
+  font-size: 10px;
+  color: var(--t3);
+  font-weight: 700;
+  &.warn {
+    color: var(--warn);
+  }
+}
+
+.fl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 42vh;
+  overflow-y: auto;
+}
+
+.fl-empty {
+  padding: 16px 8px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--t3);
+}
+
+.fl-clip {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  padding: 6px 7px;
+  border-radius: var(--r-sm);
+  border: 2px solid var(--line-2);
+  background: var(--paper-2);
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+  &:hover {
+    border-color: var(--ink);
+    background: var(--paper-3);
+  }
+  .fl-kind {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--ink);
+    display: grid;
+    place-items: center;
+    background: var(--a2-dim);
+    &.k-link {
+      background: var(--a3);
+    }
+    &.k-image {
+      background: var(--a1-dim);
+    }
+    &.k-code {
+      background: var(--paper-3);
+    }
+  }
+  .fl-clip-main {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+  .fl-clip-text {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-all;
+  }
+  .fl-clip-sub {
+    margin-top: 3px;
+    font-size: 9.5px;
+    color: var(--t3);
+    font-weight: 600;
+  }
+  .fl-thumb {
+    max-width: 100%;
+    max-height: 74px;
+    border-radius: 6px;
+    border: 2px solid var(--ink);
+    display: block;
+  }
+  /* 截图历史里的缩略图固定小尺寸，不然一张 1920 宽的截图会把整行挤变形 */
+  & > .fl-thumb {
+    width: 96px;
+    height: 62px;
+    max-width: 96px;
+    max-height: 62px;
+    flex: 0 0 auto;
+    object-fit: cover;
+    cursor: pointer;
+    background: var(--paper-3);
+  }
+  .fl-clip-act {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+}
+
+/* ---------------------------- 记事本模式 ---------------------------- */
+.fl-note-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.fl-note-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px 9px 11px;
+}
+
+.fl-note,
+.fl-note-html {
+  flex: 1;
+  min-height: 90px;
+  width: 100%;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.75;
+  padding: 2px 0;
+  user-select: text;
+  overflow-y: auto;
+}
+
+.fl-note-html {
+  &:empty::before {
+    content: '在这里写点什么，或者把任意内容粘贴进来…';
+    color: var(--t3);
+  }
+  h1,
+  h2,
+  h3 {
+    margin: 0.4em 0 0.2em;
+  }
+  ul,
+  ol {
+    padding-left: 1.4em;
+  }
+  a {
+    color: var(--a1);
+  }
+  img {
+    max-width: 100%;
+  }
+  blockquote {
+    margin: 0.4em 0;
+    padding-left: 10px;
+    border-left: 3px solid var(--a1);
+    color: var(--t2);
+  }
+}
+
+/* AI 侧边栏 */
+.fl-ai {
+  width: 224px;
+  flex: 0 0 224px;
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
+
+  .fl-ai-head {
+    flex: 0 0 auto;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    border-bottom: 2px solid var(--line-2);
+    color: var(--ink);
+    .fl-spacer {
+      flex: 1;
+    }
+  }
+
+  .fl-ai-log {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  /* 空状态：把说明和快捷指令一起垂直居中，别让上半屏空着 */
+  .fl-ai-empty {
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .fl-ai-msg {
+    font-size: 11px;
+    line-height: 1.6;
+    padding: 5px 8px;
+    border-radius: var(--r-sm);
+    border: 2px solid var(--ink);
+    max-width: 100%;
+    word-break: break-word;
+    user-select: text;
+    &.user {
+      background: var(--a1);
+      color: #fff;
+      align-self: flex-end;
+    }
+    &.ai {
+      background: var(--paper);
+      color: var(--ink);
+      align-self: flex-start;
+    }
+  }
+
+  .fl-ai-quick {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 0 7px 6px;
+    &.in-empty {
+      padding: 0;
+    }
+    .chip {
+      height: 21px;
+      padding: 0 7px;
+      font-size: 10px;
+    }
+  }
+
+  .fl-ai-input {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 5px;
+    align-items: flex-end;
+    padding: 6px 7px 7px;
+    border-top: 2px solid var(--line-2);
+    textarea {
+      flex: 1;
+      min-height: 42px;
+      max-height: 90px;
+      resize: none;
+      border: 2px solid var(--ink);
+      border-radius: var(--r-sm);
+      background: var(--paper-2);
+      color: inherit;
+      font: inherit;
+      font-size: 11px;
+      padding: 5px 7px;
+      outline: 0;
+    }
+    .fl-send {
+      width: 30px;
+      height: 30px;
+    }
+  }
+}
+
+/* 截图结果条 */
+.fl-shotbar {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--a3);
+  position: relative;
+  z-index: 1;
+  img {
+    max-height: 54px;
+    max-width: 46%;
+    border-radius: 6px;
+    border: 2px solid var(--ink);
+  }
+}
+
+.fl-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--ink);
+  background: var(--a3);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: var(--sh-1);
+  pointer-events: none;
+  animation: popIn var(--dur) var(--ease-bounce) both;
+  z-index: 5;
+}
+
+/* ---------------------------- 截图覆盖层 ---------------------------- */
+.shot-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: crosshair;
+  user-select: none;
+
+  .shot-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .shot-dim {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--ink) 46%, transparent);
+    pointer-events: none;
+  }
+  /* 选区：中间保持原图亮度，外面用超大外阴影压暗（Snipaste 同款做法） */
+  .shot-hole {
+    position: absolute;
+    box-shadow: 0 0 0 9999px color-mix(in srgb, var(--ink) 46%, transparent),
+      0 0 0 2px var(--a1) inset, 0 0 0 3px rgba(255, 255, 255, 0.85) inset;
+    pointer-events: none;
+  }
+  .shot-size {
+    position: absolute;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink);
+    background: var(--a3);
+    border: 2px solid var(--ink);
+    border-radius: var(--r-pill);
+    pointer-events: none;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  .shot-hint {
+    position: absolute;
+    left: 50%;
+    top: 40px;
+    transform: translateX(-50%);
+    padding: 7px 16px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink);
+    background: var(--paper-2);
+    border: 2px solid var(--ink);
+    border-radius: var(--r-pill);
+    box-shadow: var(--sh-2);
+    pointer-events: none;
+  }
+
+  /* 放大镜 */
+  .shot-mag {
+    position: absolute;
+    width: 116px;
+    height: 116px;
+    border-radius: 50%;
+    border: 3px solid var(--ink);
+    box-shadow: var(--sh-2);
+    overflow: hidden;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-color: #000;
+    .mag-info {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--ink);
+      background: var(--paper-2);
+      border-top: 2px solid var(--ink);
+      text-align: center;
+      padding: 1px 0;
+      font-family: var(--font-mono);
+    }
+  }
+
+  /* 手柄 */
+  .shot-handle {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--paper-2);
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    pointer-events: auto;
+    z-index: 3;
+    &.nw,
+    &.se {
+      cursor: nwse-resize;
+    }
+    &.ne,
+    &.sw {
+      cursor: nesw-resize;
+    }
+    &.n,
+    &.s {
+      cursor: ns-resize;
+    }
+    &.w,
+    &.e {
+      cursor: ew-resize;
+    }
+  }
+
+  /* 工具条 */
+  .shot-bar {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px;
+    border-radius: var(--r-md);
+    border: 2px solid var(--ink);
+    background: var(--paper-2);
+    box-shadow: var(--sh-2);
+    z-index: 6;
+    pointer-events: auto;
+    .sb-sep {
+      width: 2px;
+      height: 20px;
+      background: var(--line-2);
+      margin: 0 2px;
+    }
+    .sb-color {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--ink);
+      padding: 0;
+      cursor: pointer;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+    .sb-btn {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+      &:hover {
+        background: var(--a2-dim);
+        transform: translate(-1px, -1px);
+        box-shadow: 2.5px 2.5px 0 var(--ink);
+      }
+      &:active {
+        transform: translate(1px, 1px);
+        box-shadow: none;
+      }
+      &.on {
+        background: var(--a1);
+        color: #fff;
+      }
+      &.primary {
+        background: var(--a1);
+        color: #fff;
+        width: 34px;
+      }
+      &.danger:hover {
+        background: var(--err);
+        color: #fff;
+      }
+    }
+  }
+}
+
+/* ---------------------------- 贴图窗 ---------------------------- */
+html.sticker-doc,
+html.sticker-doc body {
+  background: transparent !important;
+}
+.sticker-root {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  &:active {
+    cursor: grabbing;
+  }
+  /* 注意：不要用 -webkit-app-region: drag —— 它会把客户区变成标题栏，
+     鼠标滚轮事件就传不到页面里，缩放会失效。拖动由渲染层自己算位移。 */
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    display: block;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: var(--sh-2);
+    -webkit-user-drag: none;
+  }
+  /* 右上角销毁按钮 */
+  .sticker-x {
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--paper-2);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    -webkit-app-region: no-drag;
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease);
+    &:hover {
+      background: var(--err);
+      color: #fff;
+    }
+  }
+  &:hover .sticker-x {
+    opacity: 1;
+  }
+}

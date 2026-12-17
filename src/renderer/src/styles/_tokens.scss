@@ -1,0 +1,326 @@
+/* ===========================================================================
+   YumeChat 设计令牌 —— 日系动漫「纸与墨」风格
+   视觉语言：
+     · 纸面（暖白 / 奶油）+ 墨线（2px 实线描边）+ 硬投影（错位实心阴影）
+     · 漫画网点 / 斜线速度线 / 方眼纸格 / 樱花花瓣，全部是「图案」而不是渐变
+     · 强调色只用于交互态与标签，面积小、饱和高、对比强
+   =========================================================================== */
+:root {
+  --font-ui: 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    'Source Han Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-jp: 'Yu Gothic UI', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Meiryo', var(--font-ui);
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, 'SF Mono', monospace;
+
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  --dur-fast: 0.12s;
+  --dur: 0.2s;
+  --dur-slow: 0.4s;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.5, 0.5, 1);
+
+  --glass: 1;
+  --font-scale: 1;
+
+  /* ---- 墨与纸（所有主题共用） ---- */
+  --ink: #2b2438;
+  --ink-soft: #5b5372;
+  --ink-faint: #8e87a4;
+  --paper: #fff8ef;
+  --paper-2: #fffdf8;
+  --paper-3: #ffeede;
+  --rim: #ffffff;
+
+  --line: var(--ink);
+  --line-2: rgba(43, 36, 56, 0.14);
+  --line-strong: rgba(43, 36, 56, 0.4);
+
+  --t1: var(--ink);
+  --t2: var(--ink-soft);
+  --t3: var(--ink-faint);
+
+  --ok: #2fb583;
+  --warn: #ef9a1a;
+  --err: #f2445f;
+
+  --s1: var(--paper);
+  --s2: var(--paper-2);
+  --s3: #ffffff;
+  --s-solid: var(--paper-2);
+
+  --bg-0: #ffe7d2;
+  --bg-1: #fff5e9;
+  --bg-2: #ffe8f0;
+
+  /* ---- 硬投影：漫画贴纸的错位实心阴影 ---- */
+  --sh-1: 2px 2px 0 var(--ink);
+  --sh-2: 4px 4px 0 var(--ink);
+  --sh-3: 6px 6px 0 var(--ink);
+  --sh-soft: 0 10px 24px -14px rgba(43, 36, 56, 0.55);
+  --e1: var(--sh-1);
+  --e2: var(--sh-2);
+  --e3: var(--sh-2);
+  --e4: var(--sh-3);
+  --glow: 0 0 0 3px var(--a1-dim);
+
+  /* ---- 默认主题：樱纸（粉） ---- */
+  --a1: #ff7fa8;
+  --a2: #6cb8ff;
+  --a3: #ffcf5c;
+  --a1-dim: #ffe1ea;
+  --a2-dim: #dcefff;
+  --a1-line: var(--ink);
+
+  /* 兼容旧变量名 */
+  --c-accent: var(--a1);
+  --c-line: var(--line);
+  --c-line-2: var(--line-2);
+  --c-text-1: var(--t1);
+  --c-text-2: var(--t2);
+  --c-text-3: var(--t3);
+  --t-3: var(--t3);
+  --bg-1-solid: var(--paper);
+}
+
+/* 樱纸（默认） */
+[data-theme='neon'] {
+  --a1: #ff7fa8;
+  --a2: #6cb8ff;
+  --a3: #ffcf5c;
+  --a1-dim: #ffe1ea;
+  --a2-dim: #dcefff;
+  --bg-0: #ffe7d2;
+  --bg-1: #fff5e9;
+  --bg-2: #ffe8f0;
+}
+
+/* 绯樱夜 —— 更深的樱色纸 */
+[data-theme='sakura'] {
+  --a1: #f4628f;
+  --a2: #b98cff;
+  --a3: #ffd166;
+  --a1-dim: #ffdde8;
+  --a2-dim: #ece2ff;
+  --bg-0: #ffdfe9;
+  --bg-1: #fff2f6;
+  --bg-2: #ffe3ee;
+}
+
+/* 薄荷 */
+[data-theme='mint'] {
+  --a1: #3fc9a0;
+  --a2: #58b6ff;
+  --a3: #ffd166;
+  --a1-dim: #d9f7ec;
+  --a2-dim: #dceeff;
+  --bg-0: #d9f2e6;
+  --bg-1: #f2fdf8;
+  --bg-2: #e0f4ff;
+}
+
+/* 紫罗兰 */
+[data-theme='violet'] {
+  --a1: #9a7bff;
+  --a2: #ff8fd0;
+  --a3: #ffd166;
+  --a1-dim: #eae1ff;
+  --a2-dim: #ffe3f4;
+  --bg-0: #e6dcff;
+  --bg-1: #f7f3ff;
+  --bg-2: #ffe8f6;
+}
+
+/* 蜜橘 */
+[data-theme='ember'] {
+  --a1: #ff9b45;
+  --a2: #ff6f8b;
+  --a3: #ffd166;
+  --a1-dim: #ffe8d3;
+  --a2-dim: #ffe0e6;
+  --bg-0: #ffe0c2;
+  --bg-1: #fff6e8;
+  --bg-2: #ffe7e2;
+}
+
+/* ===========================================================================
+   四套「实物材质」主题（按参考图逐项取色）
+   只覆盖令牌 → 全站自动跟随
+   =========================================================================== */
+
+/* 🏕️ 悠哉露营：米白纸 + 淡棕等高线 + 篝火橘 / 松针绿 */
+[data-theme='yuru'] {
+  --font-ui: 'Ink Free', 'Comic Sans MS', 'YouYuan', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --font-jp: 'Ink Free', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif;
+
+  --ink: #5a4632;
+  --ink-soft: #7d6a52;
+  --ink-faint: #a9957a;
+  --paper: #f7f0de;
+  --paper-2: #fbf6e9;
+  --paper-3: #f3e7ce;
+  --s3: #fffbf0;
+
+  --a1: #e8613c;
+  --a2: #7fae4c;
+  --a3: #3b6e8f;
+  --a1-dim: #f9dcd2;
+  --a2-dim: #e2efd4;
+
+  --bg-0: #f2e9d6;
+  --bg-1: #f7f0de;
+  --bg-2: #efe5d0;
+
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 18px;
+  --r-xl: 22px;
+  --sh-1: 2px 4px rgba(90, 70, 50, 0.18);
+  --sh-2: 2px 6px rgba(90, 70, 50, 0.2);
+  --sh-3: 3px 8px rgba(90, 70, 50, 0.22);
+}
+
+/* 🌿 温室植物园：竖木纹 + 米纸画布 + 龟背竹绿 / 陶土橘 */
+[data-theme='greenhouse'] {
+  --font-ui: 'YouYuan', 'Microsoft YaHei UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-jp: 'Yu Gothic UI', 'Hiragino Kaku Gothic ProN', 'Microsoft YaHei', sans-serif;
+
+  --ink: #6b4f36;
+  --ink-soft: #8f6b4a;
+  --ink-faint: #b39a7d;
+  --paper: #f7f3e8;
+  --paper-2: #fffdf5;
+  --paper-3: #f6efdc;
+  --s3: #fffcf0;
+
+  --a1: #6fa05a;
+  --a2: #e8736a;
+  --a3: #a87b52;
+  --a1-dim: #e0efd6;
+  --a2-dim: #fbe2dd;
+
+  --bg-0: #efe8d6;
+  --bg-1: #f7f3e8;
+  --bg-2: #f0ead8;
+
+  --r-xs: 8px;
+  --r-sm: 14px;
+  --r-md: 16px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --sh-1: 2px 4px rgba(120, 80, 40, 0.2);
+  --sh-2: 2px 6px rgba(120, 80, 40, 0.22);
+}
+
+/* 🎐 治愈水族馆：浅蓝→海蓝 + 丁达尔光带 + 珊瑚 / 深海蓝 */
+[data-theme='aqua'] {
+  --font-ui: 'Microsoft YaHei UI', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-jp: 'Yu Gothic UI', 'Hiragino Kaku Gothic ProN', 'Microsoft YaHei', sans-serif;
+
+  --ink: #2b4a5e;
+  --ink-soft: #4c7089;
+  --ink-faint: #8fadc0;
+  --paper: #edf7fb;
+  --paper-2: rgba(255, 255, 255, 0.78);
+  --paper-3: #eaf6fc;
+  --s3: #ffffff;
+  --line: #a8d2e8;
+
+  --a1: #f2876a;
+  --a2: #1f6fa8;
+  --a3: #4fa8d8;
+  --a1-dim: #fde0d6;
+  --a2-dim: #d5e9f5;
+
+  --bg-0: #cfe9f5;
+  --bg-1: #dff1f9;
+  --bg-2: #bfe0f0;
+
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-pill: 999px;
+  --sh-1: 0 3px 8px rgba(31, 111, 168, 0.18);
+  --sh-2: 0 5px 14px rgba(31, 111, 168, 0.2);
+  --glow: 0 0 0 4px color-mix(in srgb, #4dd0e1 42%, transparent);
+}
+
+/* ✉️ 自动手记人偶局：做旧羊皮纸 + 深棕硬阴影 + 金 / 火漆红 */
+[data-theme='letter'] {
+  --font-ui: 'Georgia', 'Times New Roman', 'SimSun', 'Songti SC', 'Microsoft YaHei UI', serif;
+  --font-jp: 'Yu Mincho', 'MS Mincho', 'Yu Gothic UI', 'Microsoft YaHei', serif;
+  --font-mono: 'Courier New', 'Consolas', monospace;
+
+  --ink: #4a3220;
+  --ink-soft: #6b4b32;
+  --ink-faint: #9a7c58;
+  --paper: #efe0bc;
+  --paper-2: #f5e9c9;
+  --paper-3: #e8d5ac;
+  --s3: #f7eecf;
+
+  --a1: #a83a48;
+  --a2: #5c4530;
+  --a3: #d9b77a;
+  --a1-dim: #f2d8db;
+  --a2-dim: #e6dccb;
+
+  --bg-0: #e8d5ac;
+  --bg-1: #efe0bc;
+  --bg-2: #e2cda2;
+
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 8px;
+  --r-xl: 10px;
+  --sh-1: 3px 3px 0 #2b1c10;
+  --sh-2: 3px 4px 0 #2b1c10;
+  --sh-3: 4px 5px 0 #2b1c10;
+}
+
+/* 🧠 电子脑神经拟态全息流光视界：深海虚空黑蓝 + 全息纯青 + 突触深紫 + 柠檬黄 */
+[data-theme='cyber'] {
+  --font-ui: 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-jp: 'Yu Gothic UI', 'Hiragino Kaku Gothic ProN', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', monospace;
+
+  --ink: #cdeef7;
+  --ink-soft: #8fc7d8;
+  --ink-faint: #5b8ba0;
+  --paper: rgba(8, 26, 40, 0.55);
+  --paper-2: rgba(8, 26, 40, 0.62);
+  --paper-3: rgba(79, 227, 245, 0.1);
+  --s3: rgba(6, 20, 32, 0.55);
+  --line: rgba(90, 220, 240, 0.38);
+  --line-2: rgba(90, 220, 240, 0.22);
+
+  --a1: #4fe3f5;
+  --a2: #9a6bff;
+  --a3: #ffe84d;
+  --a1-dim: rgba(79, 227, 245, 0.18);
+  --a2-dim: rgba(154, 107, 255, 0.18);
+
+  --bg-0: #030812;
+  --bg-1: #04101c;
+  --bg-2: #06182a;
+
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 14px;
+
+  --sh-1: 0 0 0 1px rgba(79, 227, 245, 0.22), 0 0 18px rgba(79, 227, 245, 0.1);
+  --sh-2: 0 0 0 1px rgba(79, 227, 245, 0.3), 0 0 26px rgba(79, 227, 245, 0.16);
+  --sh-3: 0 0 0 1px rgba(79, 227, 245, 0.36), 0 0 34px rgba(79, 227, 245, 0.2);
+  --glow: 0 0 0 3px rgba(79, 227, 245, 0.3), 0 0 26px rgba(79, 227, 245, 0.25);
+}
