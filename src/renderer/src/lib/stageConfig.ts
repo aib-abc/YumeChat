@@ -3,7 +3,7 @@ import type { CharacterCard, Live2DBinding, Live2DModelMeta, Live2DSettings, Tap
 /** 显式绑定优先。首次启动使用带待机动作的内置模型，跳过缺少引擎的候选。 */
 export function pickStageModel(models: Live2DModelMeta[], preferred = ''): Live2DModelMeta | undefined {
   const bound = models.find(model => model.id === preferred)
-  if (bound) return bound
+  if (bound) return bound.coreAvailable === false ? undefined : bound
   const builtins = models.filter(model => model.bundled)
   const ready = builtins.filter(model => model.coreAvailable !== false)
   const installed = models.filter(model => model.coreAvailable !== false)
@@ -11,9 +11,7 @@ export function pickStageModel(models: Live2DModelMeta[], preferred = ''): Live2
     || ready.find(model => model.motions.some(group => /^idle$/i.test(group)))
     || ready[0]
     || (installed.length === 1 ? installed[0] : undefined)
-    || builtins.find(model => /^hiyori$/i.test(model.name))
-    || builtins[0]
-    || (models.length === 1 ? models[0] : undefined)
+
 }
 
 export interface ResolvedStage {

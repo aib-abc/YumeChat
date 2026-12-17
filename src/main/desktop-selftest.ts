@@ -62,6 +62,10 @@ export async function runDesktopSelftest(): Promise<number> {
       }
       const core = await js('window.yuki.models.coreStatus()')
       if (core.cubism4) await until(() => js("!!document.querySelector('.stage-panel')?.innerText.includes('Hiyori') && !document.querySelector('.stage-panel')?.innerText.includes('正在加载')"), 'first Live2D frame', 30000)
+      if (!core.cubism2 && !core.cubism4) {
+        await until(() => js("!!document.querySelector('.stage-empty button')?.textContent.includes('安装运行库')"), 'setup prompt')
+        check('no Core loads before installation', !lines.some(line => line.includes('[live2d] load failed')))
+      }
       check('gallery bundled models', (await js('window.yuki.models.list()')).length >= 3)
       for(const value of themes) { theme(value); await capture('chat-' + value) }
       await clickTab('分镜')

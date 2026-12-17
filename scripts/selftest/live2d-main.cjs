@@ -49,6 +49,13 @@ app.whenReady().then(async () => {
   if (catalog.length !== models.length) throw new Error('部分目录没有找到模型定义文件')
   if (catalog.length) {
     for (const meta of catalog) meta.coreAvailable = available[meta.core]
+    const disabled = catalog.map(m => ({...m,coreAvailable:false}))
+    if (pickStageModel(disabled) || pickStageModel(disabled,disabled[0].id)) throw Error('Missing Core should not start a stage')
+    for (const m of disabled) {
+      const single = disabled.map(v => ({...v,coreAvailable:v.core === m.core}))
+      if (pickStageModel(single)?.core !== m.core) throw Error('Must select only the available engine')
+    }
+    console.log('PASS empty and single engine selection')
     const automatic = pickStageModel(catalog)
     if (!automatic || (!automatic.coreAvailable && catalog.some(m => m.coreAvailable))) throw new Error('首次启动选模失败')
     console.log('PASS 自动选择', automatic.name)

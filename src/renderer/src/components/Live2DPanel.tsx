@@ -55,6 +55,9 @@ function Live2DPanel(): JSX.Element {
   const stageCfg = useMemo(() => resolveStage(character, l2d), [character, l2d])
   const wantedModel = useMemo(() => pickStageModel(models, stageCfg.modelId), [models, stageCfg.modelId])
   const wantedModelId = wantedModel?.id || ''
+  const missingEngine = wantedModel ? undefined : models.find(m => m.coreAvailable === false && m.id === stageCfg.modelId)
+  const setupNeeded = !wantedModel && (missingEngine || models.some(m => m.coreAvailable === false))
+  const setupLabel = missingEngine?.core === 'cubism2' ? 'Cubism 2.1' : missingEngine ? 'Cubism 3+' : 'Live2D'
 
   // ------------------------------------------------------------- 初始化舞台
   useEffect(() => {
@@ -139,7 +142,7 @@ function Live2DPanel(): JSX.Element {
     if (!wantedModel) {
       stage.unload()
       setLoadError('')
-      setStatus('未绑定')
+      setStatus(setupNeeded ? '待设置' : '未绑定')
       setReady(false)
       setInfo({ motions: [], expressions: [], hitAreas: [], params: [] })
       return
@@ -170,7 +173,7 @@ function Live2DPanel(): JSX.Element {
         if (ok && stage.currentModelId === meta.id) setStatus(meta.name)
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wantedModelId, models])
+  }, [wantedModelId, models, setupNeeded])
 
   // ------------------------------------------------------------- 配置同步
   useEffect(() => {
@@ -549,9 +552,9 @@ function Live2DPanel(): JSX.Element {
         {!wantedModelId && theme === 'cyber' ? <HoloSkull /> : null}
         {!wantedModelId ? (
           <div className={'stage-empty' + (theme === 'cyber' ? ' holo' : '')}>
-            <span className="big">让角色来到舞台</span>
+            <span className="big">{setupNeeded ? '启用 ' + setupLabel + ' 舞台' : '让角色来到舞台'}</span>
             <button className="btn sm" style={{ pointerEvents: 'auto' }} onClick={() => setTab('models')}>
-              模型与运行库
+              {setupNeeded ? '查看协议与安装运行库' : '模型与运行库'}
             </button>
           </div>
         ) : null}
